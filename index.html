@@ -281,9 +281,12 @@ const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new 
 const fd=s=>{const d=pd(s);return d?DIA[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]:'Sin fecha'};
 const pname=id=>(PEOPLE.find(p=>p.id===id)||{}).name||'';
 const pc=(p,id)=>(+(p.cost||{})[id]||0)+((p.people||[]).includes(id)?(+p.meal||0):0);
-const bc=(p,id)=>p.backup?0:(p.paid?0:(+(p.cost||{})[id]||0))+((p.people||[]).includes(id)?(+p.meal||0):0);
-const bb=p=>p.backup?0:(+p.buffer||0);
-const tag=p=>p.backup?' (plan B)':p.optional?' (opcional)':'';
+const gtot=p=>PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0);
+const winner=g=>{const G=plans.filter(x=>x.group===g&&!x.backup);return G.find(x=>x.pick)||G.reduce((a,x)=>gtot(x)>gtot(a)?x:a,G[0])};
+const off=p=>!!p.backup||(!!p.group&&winner(p.group)!==p);
+const bc=(p,id)=>off(p)?0:(p.paid?0:(+(p.cost||{})[id]||0))+((p.people||[]).includes(id)?(+p.meal||0):0);
+const bb=p=>off(p)?0:(+p.buffer||0);
+const tag=p=>p.backup?' (plan B)':p.group?(p.pick?' (elegido)':plans.some(x=>x.group===p.group&&x.pick)?' (descartado)':' (a elegir, uno solo)'):p.optional?' (opcional)':'';
 const MEALS=[['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
 const mealType=p=>p.mealType||(()=>{const h=+(p.time||'13:00').slice(0,2);return h<11?'desayuno':h<16?'almuerzo':h<19?'merienda':'cena'})();
 const mealName=p=>(MEALS.find(m=>m[0]===mealType(p))||[,''])[1];
@@ -328,7 +331,7 @@ function payNote(id){const payer=PAYER[id]||id,g=payOf(payer);
   if(g.length>1)return `pagas lo tuyo, ${g.filter(x=>x!==id).map(x=>'lo de '+esc(pname(x))).join(' y ')}: <b>${eur(amt)}</b> por pagar en planes (con margen)`;
   return `lo tuyo en todos los planes: <b>${eur(amt)}</b>`}
 function freeIdeas(){const L=ideas.length?[...ideas].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length||(a.ts||0)-(b.ts||0)).map(i=>i.text):DEFIDEAS;const m={};let k=0;
-  for(const ds of tripDays()){if(ds==='2027-01-05')continue;if(!plans.some(p=>p.date===ds&&!p.backup))m[ds]=L[k++%L.length]}return m}
+  for(const ds of tripDays()){if(ds==='2027-01-05')continue;if(!plans.some(p=>p.date===ds&&!off(p)))m[ds]=L[k++%L.length]}return m}
 function sorted(){return [...plans].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:(a.date||'9')>(b.date||'9')?1:(a.time||'')<(b.time||'')?-1:1)}
 
 function renderPlans(){
@@ -345,10 +348,10 @@ function renderPlans(){
     const tot=PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0);
     const st=ST.find(s=>s[0]===p.status)||ST[0];
     const link=(p.link||'').startsWith('https://')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir la web del plan</a>`:'';
-    return `<article class="card${p.optional||p.backup?' opt':''}" data-id="${esc(p.id)}">
+    return `<article class="card${p.optional||off(p)?' opt':''}" data-id="${esc(p.id)}">
      <div class="ch"><div class="day">${d?`<b>${d.getDate()}</b><small>${MES[d.getMonth()]}</small>`:'<small>sin<br>fecha</small>'}</div>
       <div><h3>${esc(p.title)}${tag(p)?` <span class="small">${tag(p).trim()}</span>`:''}${p.paid?' <span class="small">· entradas pagadas</span>':''}</h3><p class="meta">${esc(fd(p.date))}${p.time?' · '+esc(p.time):''}${p.place?' · '+esc(p.place):''}</p>${p.food?`<p class="meta"><b>Comida:</b> ${esc(p.food)}</p>`:''}</div></div>
-     <div class="row"><button class="st" data-act="status" data-s="${st[0]}" title="Cambiar estado">${st[1]}</button>
+     <div class="row">${p.group&&!p.pick?`<button class="st" data-act="pick" style="background:var(--globe);color:#fff;border-color:var(--globe)">Elegir este</button>`:''}<button class="st" data-act="status" data-s="${st[0]}" title="Cambiar estado">${st[1]}</button>
       ${p.owner?`<span class="who">Encargada/o: <b>${esc(pname(p.owner))}</b></span>`:`<button class="st" data-act="claim">¡Me lo pido!</button>`}
       ${p.bookBy&&p.status!=='reservado'&&p.status!=='hecho'?`<span class="who">Reservar antes del ${esc(fd(p.bookBy))}</span>`:''}</div>
      <div class="costs">
@@ -383,14 +386,14 @@ function renderCal(){const FI=freeIdeas();
   for(const d=new Date(st);d<=en;d.setDate(d.getDate()+1)){const ds=iso(d),trip=ds>='2026-12-17'&&ds<='2027-01-05',dani=ds>='2026-12-24'&&ds<='2027-01-04';
     h+=`<div class="cd${trip?'':' out'}${ds===today?' today':''}"><div class="top"><span class="n">${d.getDate()}</span>${d.getDate()===1||ds==='2026-12-14'?`<span class="small" style="margin:0">${MES[d.getMonth()]}</span>`:''}${dani?'<span class="dani">Dani</span>':''}</div>`+
       MS.filter(m=>m[0]===ds).map(m=>`<div class="msx">${m[1]?esc(m[1])+' · ':''}${esc(m[2])}</div>`).join('')+
-      L.filter(p=>p.date===ds).map(p=>`<button class="pc${p.optional||p.backup?' opt':''}${p.status==='hecho'?' done':''}" data-go="${esc(p.id)}">${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</button>`).join('')+(FI[ds]?`<div class="free" style="font-size:13px">Idea: ${esc(FI[ds])}</div>`:'')+`</div>`}
+      L.filter(p=>p.date===ds).map(p=>`<button class="pc${p.optional||off(p)?' opt':''}${p.status==='hecho'?' done':''}" data-go="${esc(p.id)}">${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</button>`).join('')+(FI[ds]?`<div class="free" style="font-size:13px">Idea: ${esc(FI[ds])}</div>`:'')+`</div>`}
   $('#cal').innerHTML=h;
   const und=L.filter(p=>!p.date);
-  $('#calund').innerHTML=und.length?'<span>Sin fecha:</span>'+und.map(p=>`<button class="pc${p.optional||p.backup?' opt':''}" data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(''):''}
+  $('#calund').innerHTML=und.length?'<span>Sin fecha:</span>'+und.map(p=>`<button class="pc${p.optional||off(p)?' opt':''}" data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(''):''}
 function renderPres(){const P=pres||DEFPRES,L=sorted(),g=payOf('irene');
   const plan=L.reduce((a,p)=>a+g.reduce((b,x)=>b+bc(p,x),0),0),buf=L.reduce((a,p)=>a+bb(p),0);
   const opt=L.filter(p=>p.optional).reduce((a,p)=>a+g.reduce((b,x)=>b+bc(p,x),0)+bb(p),0);
-  const meals=L.filter(p=>!p.backup&&+p.meal&&g.some(x=>(p.people||[]).includes(x)));const ex=(P.extras||[]).reduce((a,e)=>a+(+e.v||0),0),tot=plan+buf+ex,disp=+P.disponible||0,left=disp-tot;
+  const meals=L.filter(p=>!off(p)&&+p.meal&&g.some(x=>(p.people||[]).includes(x)));const ex=(P.extras||[]).reduce((a,e)=>a+(+e.v||0),0),tot=plan+buf+ex,disp=+P.disponible||0,left=disp-tot;
   $('#pres').innerHTML=`<h3>Presupuesto de Irene</h3><p class="small">Cuenta lo de Irene, la abuela Pilar y Salvador, aunque a veces la abuela pague lo suyo. Dani paga lo suyo.</p>
   <table><tbody>
   <tr><td><b>Disponible</b></td><td class="n"><input class="num" type="number" min="0" step="1" inputmode="decimal" data-pres="disp" value="${disp||''}" placeholder="0" aria-label="Disponible"></td><td></td></tr>
@@ -410,7 +413,7 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-pres]');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-pres-add],[data-pres-del]');if(!a)return;pres=JSON.parse(JSON.stringify(pres||DEFPRES));
   if(a.hasAttribute('data-pres-add'))pres.extras.push({t:'Nuevo gasto',v:0});else pres.extras.splice(+a.dataset.presDel,1);savePres()});
 function renderCuentas(){renderPres();
-  const L=sorted().filter(p=>!p.backup),sum=id=>L.reduce((a,p)=>a+pc(p,id),0),buf=L.reduce((a,p)=>a+(+p.buffer||0),0),meals=L.reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+((p.people||[]).includes(x.id)?(+p.meal||0):0),0),0);
+  const L=sorted().filter(p=>!off(p)),sum=id=>L.reduce((a,p)=>a+pc(p,id),0),buf=L.reduce((a,p)=>a+(+p.buffer||0),0),meals=L.reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+((p.people||[]).includes(x.id)?(+p.meal||0):0),0),0);
   const all=PEOPLE.reduce((a,x)=>a+sum(x.id),0)+buf,opt=L.filter(p=>p.optional).reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+pc(p,x.id),0)+(+p.buffer||0),0);
   $('#bigs').innerHTML=`<div><b>${eur(all)}</b>todos los planes</div><div><b>${eur(all-opt)}</b>sin los opcionales</div><div><b>${eur(meals)}</b>de eso, en comidas</div><div><b>${eur(buf)}</b>de margen</div>`+PEOPLE.map(x=>`<div><b>${eur(sum(x.id))}</b>${esc(x.name)}</div>`).join('');
   $('#tbl').innerHTML=`<thead><tr><th>Plan</th>${PEOPLE.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}<th class="n">Margen</th><th class="n">Total</th></tr></thead><tbody>`+
@@ -423,7 +426,7 @@ function renderIdeas(){
   $('#ideas').innerHTML=L.length?L.map(i=>{const lk=i.likes||[];return `<div class="tk" data-id="${esc(i.id)}"><h3>${esc(i.text)}</h3><div class="by">Idea de ${esc(pname(i.by)||'alguien')} · ${lk.length} me gusta${lk.length?' ('+lk.map(pname).map(esc).join(', ')+')':''}</div>
     <div class="acts"><button data-act="like" aria-pressed="${!!(me&&lk.includes(me))}">${me&&lk.includes(me)?'Ya no me gusta':'Me gusta'}</button><button data-act="toplan">Convertir en plan</button><button data-act="delidea">Borrar</button></div></div>`}).join(''):'<p class="empty">Todavía no hay boletos. ¡Deja la primera idea!</p>'}
 
-function outMeal(ds,k){return plans.find(p=>p.date===ds&&!p.backup&&+p.meal&&mealType(p)===k)}
+function outMeal(ds,k){return plans.find(p=>p.date===ds&&!off(p)&&+p.meal&&mealType(p)===k)}
 function renderMenus(){const M=(menus&&menus.d)||{},cnt={};COOKS.forEach(c=>cnt[c]=0);
   const days=tripDays().filter(ds=>ds!=='2027-01-05');
   $('#menus').innerHTML=days.map(ds=>{const d=pd(ds);const slots=['almuerzo','cena'].map(k=>{const o=outMeal(ds,k);
@@ -490,7 +493,7 @@ async function pdfBlob(){const {jsPDF}=await loadJsPDF();const doc=new jsPDF({un
     for(const [k,l] of wrapped){doc.setFont('helvetica',k==='b'?'bold':k==='i'?'italic':'normal');doc.setFontSize(k==='b'?11:9.5);doc.setTextColor(...(k==='b'?INK:GR));doc.text(l,M+16,yy);yy+=k==='b'?5.2:4.6}
     y=Math.max(yy,y+12)+3;doc.setDrawColor(220,220,220);doc.line(M,y-2,W-M,y-2)}
   const und=plans.filter(p=>!p.date);if(und.length){need(10+und.length*6);doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Sin fecha',M,y+4);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(10);for(const p of und){doc.text('· '+p.title+tag(p),M+2,y);y+=6}}
-  const L=sorted().filter(p=>!p.backup),buf=L.reduce((a,p)=>a+(+p.buffer||0),0);need(24+PEOPLE.length*6);y+=4;doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Lo que cuesta cada uno (todos los planes)',M,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  const L=sorted().filter(p=>!off(p)),buf=L.reduce((a,p)=>a+(+p.buffer||0),0);need(24+PEOPLE.length*6);y+=4;doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Lo que cuesta cada uno (todos los planes)',M,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
   for(const x of PEOPLE){doc.text(x.name,M+2,y);doc.text(eur(L.reduce((a,p)=>a+pc(p,x.id),0)),W-M,y,{align:'right'});y+=6}doc.text('Margen para imprevistos',M+2,y);doc.text(eur(buf),W-M,y,{align:'right'});y+=7;doc.setFont('helvetica','bold');doc.text('Paga Irene (Irene, abuela Pilar y Salvador, con margen)',M+2,y);doc.text(eur(L.reduce((a,p)=>a+payOf('irene').reduce((b,x)=>b+pc(p,x),0),0)+buf),W-M,y,{align:'right'});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GR);doc.text('Página '+i+' de '+n,W-M,292,{align:'right'})}
   return doc.output('blob')}
@@ -567,6 +570,7 @@ document.addEventListener('click',e=>{
     if(a==='status')upd(id,p=>{const i=ST.findIndex(s=>s[0]===p.status);p.status=ST[(i+1)%ST.length][0];if(p.status==='hecho')toast('¡Plan hecho! +7 estrellas')});
     if(a==='claim'){const go=()=>upd(id,p=>{p.owner=me});me?go():askWho(go)}
     if(a==='unclaim')upd(id,p=>{p.owner=''});
+    if(a==='pick'){for(const x of plans.filter(x=>x.group===p.group)){x.pick=x.id===id;save('plans',x)}render();toast('Elegido: '+p.title)}
     if(a==='edit')editPlan(p);
     if(a==='del')confirmBox('¿Borrar “'+p.title+'”?',()=>{plans=plans.filter(x=>x.id!==id);render();remove('plans',id)})}
   if(tk){const id=tk.dataset.id,i=ideas.find(x=>x.id===id);if(!i)return;
