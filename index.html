@@ -35,7 +35,7 @@ nav.top a{font:14px/1.43 Arial,sans-serif;text-transform:uppercase;color:var(--i
 nav.top a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:4px;width:20px;margin-left:-10px;border-bottom:2px solid var(--ink)}
 </style>
 <nav class="top" aria-label="Secciones">
-  <a href="#planes">Planes</a><a href="#calendario">Calendario</a><a href="#agenda">Agenda</a><a href="#menus">Menús</a><a href="#cuentas">Cuentas</a><a href="#boletos">Boletos libres</a>
+  <a href="#planes">Planes</a><a href="#calendario">Calendario</a><a href="#agenda">Agenda</a><a href="#menus">Menús</a><a href="#cuentas">Cuentas</a><a href="#boletos">Boletos libres</a><a href="#recursos">Recursos</a>
 </nav>
 
 <style>
@@ -236,6 +236,37 @@ tfoot td{font-family:'Changa One',Arial;font-size:18px;border-top:2px solid var(
 </main>
 
 <style>
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px}
+.rc{background:var(--paper);border:2px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:10px}
+.rc h3{font-size:26px}.rc ol{margin:0;padding-left:20px}.rc li{margin:4px 0}
+.rc iframe{width:100%;height:352px;border:0;border-radius:12px}
+.rc a.chip{border:2px solid var(--line);padding:8px 14px;color:var(--ink)}
+.addres{display:grid;gap:8px;max-width:720px;margin-top:28px}
+.addres input{border:2px solid var(--line);background:var(--paper);padding:10px 12px;min-height:46px;font-size:16px}
+</style>
+<section class="band view" id="v-recursos" hidden><div class="wrap">
+  <div class="bar"><h2>Recursos</h2></div>
+  <p class="small" style="max-width:680px">Cosas divertidas para compartir entre todos durante el viaje.</p>
+  <div class="res-grid">
+    <article class="rc">
+      <h3>Playlist de Navidad</h3>
+      <iframe src="https://open.spotify.com/embed/playlist/7MuKXfJtliAiRk8Y3WVxYh?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Playlist de Navidad en Spotify"></iframe>
+      <p><a class="chip" style="display:inline-block;text-decoration:none" href="https://open.spotify.com/playlist/7MuKXfJtliAiRk8Y3WVxYh" target="_blank" rel="noopener">Abrir en Spotify</a></p>
+      <b>Cómo agregar canciones</b>
+      <ol>
+        <li>Pídele a Irene el enlace de invitación (ella lo saca en Spotify, en la playlist, con el botón de la persona con el +: "Invitar colaboradores").</li>
+        <li>Abre ese enlace en tu celular con la app de Spotify y acepta unirte. Sirve la cuenta gratis.</li>
+        <li>Busca una canción, toca los tres puntos ⋯ y elige <b>Añadir a playlist</b>.</li>
+        <li>Elige la playlist de Navidad. ¡Listo, ya la escuchan todos!</li>
+      </ol>
+      <p class="small">Regla de la casa: cada uno suma al menos 3 canciones. Salvador puede pedirle a un adulto que las agregue por él.</p>
+    </article>
+    <div id="userRes" style="display:contents"></div>
+  </div>
+  <form class="addres" id="resForm"><b>Agregar un recurso</b><input id="resT" maxlength="80" placeholder="Título (ej.: Villancicos para el karaoke)" aria-label="Título"><input id="resU" type="url" placeholder="Enlace https://…" aria-label="Enlace"><input id="resN" maxlength="160" placeholder="Para qué sirve (opcional)" aria-label="Descripción"><div><button class="main-btn">Agregar</button></div></form>
+</div></section>
+
+<style>
 .ov{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
 .dlg{background:var(--sky);border:2px solid var(--line);width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px}
 .dlg h2{font-size:32px;margin-bottom:14px}
@@ -266,7 +297,7 @@ const DEFPRES={disponible:0,extras:[{t:'Compra de casa',v:450},{t:'Transporte (U
 let pres=null,menus=null;
 const COOKS=['irene','pilar','dani'];
 const cooksOn=ds=>COOKS.filter(c=>c!=='dani'||(ds>='2026-12-24'&&ds<='2027-01-04'));
-let caras={};
+let caras={},recursos=[];
 const HAT={irene:'#ef3b2c',pilar:'#1e8a4c',salvador:'#ef3b2c',dani:'#1e8a4c'};
 const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
 function elf(p){const u=caras[p.id],h=HAT[p.id]||'#ef3b2c',c='cp-'+p.id;
@@ -463,7 +494,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-menu-auto]'))r
   for(const ds of MD)for(const k of ['almuerzo','cena']){if(outMeal(ds,k))continue;menus.d[ds]=menus.d[ds]||{};const v=menus.d[ds][k]=menus.d[ds][k]||{};if(v.who)continue;
     const c=cooksOn(ds).sort((a,b)=>cnt[a]-cnt[b])[0];v.who=c;cnt[c]++}
   renderMenus();saveMenus();toast('Turnos repartidos: cámbialos si quieres')});
-function render(){renderScore();renderPlans();renderCal();renderAgenda();renderMenus();renderCuentas();renderIdeas()}
+function renderRes(){$('#userRes').innerHTML=recursos.map((r,i)=>`<article class="rc"><h3>${esc(r.t)}</h3>${r.n?`<p>${esc(r.n)}</p>`:''}${(r.u||'').startsWith('https://')?`<p><a class="chip" style="display:inline-block;text-decoration:none" href="${esc(r.u)}" target="_blank" rel="noopener">Abrir</a></p>`:''}<p class="small">Lo agregó ${esc(pname(r.by)||'alguien')} · <button class="x" style="min-height:32px;padding:2px 8px" data-res-del="${i}">Quitar</button></p></article>`).join('')}
+function render(){renderRes();renderScore();renderPlans();renderCal();renderAgenda();renderMenus();renderCuentas();renderIdeas()}
 
 
 /* ===== descargables ===== */
@@ -524,7 +556,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-dl]'
   if(k==='ics')offerFile('Navidad en Barcelona.ics',icsText(),'text/calendar');
   if(k==='pdf'){b.disabled=true;b.textContent='Preparando PDF…';try{offerFile('Itinerario Navidad en Barcelona.pdf',await pdfBlob(),'application/pdf')}catch(err){toast('No se pudo crear el PDF')}b.disabled=false;b.textContent='Descargar itinerario (PDF)'}});
 /* rutas */
-function route(){const h=(location.hash||'#planes').slice(1);const v=['planes','calendario','agenda','menus','cuentas','boletos'].includes(h)?h:'planes';
+function route(){const h=(location.hash||'#planes').slice(1);const v=['planes','calendario','agenda','menus','cuentas','boletos','recursos'].includes(h)?h:'planes';
   for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
   for(const a of document.querySelectorAll('nav.top a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 addEventListener('hashchange',route);
@@ -605,6 +637,9 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-act=a
 $('#ideaForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ideaTxt').value.trim();if(!v)return;
   const go=()=>{const i={id:uid(),text:v,by:me||'',likes:[],ts:Date.now()};ideas.push(i);$('#ideaTxt').value='';render();save('ideas',i)};me?go():askWho(go)});
 $('#newPlan').addEventListener('click',()=>editPlan());
+$('#resForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#resT').value.trim(),u=$('#resU').value.trim(),n=$('#resN').value.trim();if(!t)return;if(u&&!u.startsWith('https://')){toast('El enlace tiene que empezar por https://');return}
+  recursos=[...recursos,{t,u,n,by:me||''}];$('#resT').value=$('#resU').value=$('#resN').value='';renderRes();save('meta',{id:'recursos',items:recursos})});
+document.addEventListener('click',e=>{const d=e.target.closest('[data-res-del]');if(!d)return;const i=+d.dataset.resDel;confirmBox('¿Quitar este recurso?',()=>{recursos=recursos.filter((_,k)=>k!==i);renderRes();save('meta',{id:'recursos',items:recursos})})});
 $('#facesBtn').addEventListener('click',()=>facesDialog());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!$('#pinIn'))close()});
 
@@ -629,6 +664,7 @@ async function connect(){
   const keepOpen=()=>new Set(plans.filter(p=>p.open).map(p=>p.id));
   onSnapshot(collection(db,'plans'),s=>{clearTimeout(t);$('#dbnote').innerHTML='';const o=keepOpen();plans=s.docs.map(d=>({id:d.id,...d.data(),open:o.has(d.id)}));ready=true;render()},
     e=>{clearTimeout(t);ready=true;$('#dbnote').innerHTML='<div class="note">No se pudieron cargar los planes. Revisa las reglas de Firestore.</div>';render()});
+  onSnapshot(doc(db,'meta','recursos'),s=>{recursos=s.exists()&&Array.isArray(s.data().items)?JSON.parse(JSON.stringify(s.data().items)):[];renderRes()},()=>{});
   onSnapshot(doc(db,'meta','caras'),s=>{caras=s.exists()?{...s.data()}:{};render()},()=>{});
   onSnapshot(doc(db,'meta','menus'),s=>{menus=s.exists()?JSON.parse(JSON.stringify(s.data())):null;renderMenus()},()=>{});
   onSnapshot(doc(db,'meta','presupuesto'),s=>{pres=s.exists()?JSON.parse(JSON.stringify(s.data())):null;render()},()=>{});
