@@ -70,7 +70,9 @@ nav.top a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom
 .p{display:flex;gap:12px;align-items:center;padding:14px 16px;border:0;border-inline-end:2px solid var(--line);text-align:left;min-height:84px;width:100%}
 .p:last-child{border-inline-end:0}
 .p[aria-pressed=true]{background:var(--soft)}
-.av{flex:none;width:52px;height:52px;border-radius:1440px;background:var(--globe);color:#fff;display:grid;place-items:center;font:28px/1 'Changa One',Arial}
+.elf{flex:none;width:96px;height:112px;overflow:visible}
+.faces{display:flex;justify-content:center;padding:8px 0 0}.faces button{border:0;text-decoration:underline;font-size:14px;min-height:40px}
+.frow{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #3333}.frow .chip{cursor:pointer}
 .p small{display:block;font-size:13px;opacity:.85}
 .p strong{font-family:'Changa One',Arial;font-weight:400;font-size:20px}
 @media(max-width:760px){.p{padding:10px;gap:8px}.av{width:40px;height:40px;font-size:22px}.p strong{font-size:18px}.score .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.p:nth-child(2){border-inline-end:0}.p:nth-child(-n+2){border-bottom:2px solid var(--line)}}
@@ -80,6 +82,7 @@ nav.top a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom
 <section class="score" aria-label="Marcador de estrellas">
   <div class="wrap" id="score"></div>
 </section>
+<div class="faces"><button id="facesBtn">Poner o cambiar las caras de duende</button></div>
 <div class="mine" id="mine" hidden></div>
 
 <style>
@@ -263,6 +266,22 @@ const DEFPRES={disponible:0,extras:[{t:'Compra de casa',v:450},{t:'Transporte (U
 let pres=null,menus=null;
 const COOKS=['irene','pilar','dani'];
 const cooksOn=ds=>COOKS.filter(c=>c!=='dani'||(ds>='2026-12-24'&&ds<='2027-01-04'));
+let caras={};
+const HAT={irene:'#ef3b2c',pilar:'#1e8a4c',salvador:'#ef3b2c',dani:'#1e8a4c'};
+const okImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+function elf(p){const u=caras[p.id],h=HAT[p.id]||'#ef3b2c',c='cp-'+p.id;
+  return `<svg class="elf" viewBox="-6 0 112 120" aria-hidden="true"><defs><clipPath id="${c}"><circle cx="50" cy="74" r="32"/></clipPath></defs>
+  <path d="M26 60 Q6 52 -4 40 Q2 72 24 90Z" fill="#f4c9a6" stroke="#333" stroke-width="3" stroke-linejoin="round"/><path d="M74 60 Q94 52 104 40 Q98 72 76 90Z" fill="#f4c9a6" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="50" cy="74" r="32" fill="#007fff"/>${okImg(u)?`<image href="${u}" x="18" y="42" width="64" height="64" clip-path="url(#${c})" preserveAspectRatio="xMidYMid slice"/>`:`<text x="50" y="86" text-anchor="middle" font-family="Changa One, Arial" font-size="34" fill="#fff">${p.i}</text>`}
+  <circle cx="50" cy="74" r="32" fill="none" stroke="#333" stroke-width="3"/>
+  <path d="M18 50 C28 18 58 2 90 12 C76 20 72 34 82 50Z" fill="${h}" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="12" y="42" width="76" height="14" rx="7" fill="#fff" stroke="#333" stroke-width="3"/><circle cx="90" cy="12" r="8" fill="#fff" stroke="#333" stroke-width="3"/></svg>`}
+function facesDialog(){const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Caras de duende"><h2>Caras de duende</h2><p class="small">Elige una foto donde se vea bien la cara. Se guarda dentro de la app (en Firebase), no en GitHub.</p>${PEOPLE.map(p=>`<div class="frow">${elf(p)}<b style="flex:1">${esc(p.name)}</b><label class="chip">Elegir foto<input type="file" accept="image/*" data-face="${p.id}" hidden></label>${caras[p.id]?`<button class="chip" data-face-del="${p.id}">Quitar</button>`:''}</div>`).join('')}<div class="acts"><button data-close>Listo</button></div></div>`;
+  ov.onclick=e=>{const d=e.target.closest('[data-face-del]');if(d){caras={...caras};delete caras[d.dataset.faceDel];save('meta',{id:'caras',...caras});render();facesDialog();return}if(e.target===ov||e.target.closest('[data-close]'))close()};
+  ov.onchange=e=>{const inp=e.target.closest('[data-face]');if(!inp||!inp.files[0])return;const id=inp.dataset.face,fr=new FileReader();
+    fr.onload=()=>{const im=new Image();im.onload=()=>{const S=320,cv=document.createElement('canvas');cv.width=cv.height=S;const k=Math.max(S/im.width,S/im.height),w=im.width*k,h=im.height*k;cv.getContext('2d').drawImage(im,(S-w)/2,(S-h)/2,w,h);
+      caras={...caras,[id]:cv.toDataURL('image/jpeg',.85)};save('meta',{id:'caras',...caras});render();facesDialog()};im.src=fr.result};fr.readAsDataURL(inp.files[0])}}
 const ST=[['idea','Idea'],['agendado','Agendado'],['reservado','Reservado'],['hecho','¡Hecho!']];
 const MS=[
   ['2026-12-17','13:30','Llegan la abuela Pilar y Salvador (vuelo AV180, T1)','✈️'],
@@ -303,7 +322,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 /* cuenta regresiva */
 function countdown(){const now=new Date(),arr=new Date(2026,11,17,13,30),end=new Date(2027,0,5,13,40);
   let big,sub;
-  if(now<arr){const d=Math.ceil((arr-now)/864e5);big=d===1?'¡Llegan mañana!':`Faltan ${d} días`;sub='para que lleguen la abuela y Salvador'}
+  if(now<arr){const d=Math.ceil((arr-now)/864e5);big=d===1?'¡Llegan mañana!':`Faltan ${d} días`;sub='para que lleguen Salvador, la tía Dani y Pili'}
   else if(now<end){const d=Math.floor((now-new Date(2026,11,17))/864e5)+1;big=`Día ${d} de 20`;sub='¡a disfrutar!'}
   else{big='¡Qué viaje!';sub='17 dic 2026 – 5 ene 2027'}
   $('#countBig').textContent=big;$('#countSub').textContent=sub}
@@ -314,7 +333,7 @@ function stars(id){let s=0;for(const p of plans){if(p.owner!==id)continue;s+=(p.
 const rank=s=>s>=15?'Jefe de renos':s>=5?'Elfo organizador':'Duende aprendiz';
 
 function renderScore(){
-  $('#score').innerHTML=PEOPLE.map(p=>{const s=stars(p.id);return `<button class="p" data-me="${p.id}" aria-pressed="${me===p.id}"><span class="av">${p.i}</span><span><strong>${esc(p.name)}</strong><small>★ ${s} · ${rank(s)}</small><small>${me===p.id?'Eres tú':esc(p.sub)}</small></span></button>`}).join('');
+  $('#score').innerHTML=PEOPLE.map(p=>{const s=stars(p.id);return `<button class="p" data-me="${p.id}" aria-pressed="${me===p.id}">${elf(p)}<span><strong>${esc(p.name)}</strong><small>★ ${s} · ${rank(s)}</small><small>${me===p.id?'Eres tú':esc(p.sub)}</small></span></button>`}).join('');
   const box=$('#mine');
   if(!me){box.hidden=true;return}
   const mine=plans.filter(p=>p.owner===me);
@@ -586,6 +605,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-act=a
 $('#ideaForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ideaTxt').value.trim();if(!v)return;
   const go=()=>{const i={id:uid(),text:v,by:me||'',likes:[],ts:Date.now()};ideas.push(i);$('#ideaTxt').value='';render();save('ideas',i)};me?go():askWho(go)});
 $('#newPlan').addEventListener('click',()=>editPlan());
+$('#facesBtn').addEventListener('click',()=>facesDialog());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!$('#pinIn'))close()});
 
 /* datos compartidos */
@@ -609,6 +629,7 @@ async function connect(){
   const keepOpen=()=>new Set(plans.filter(p=>p.open).map(p=>p.id));
   onSnapshot(collection(db,'plans'),s=>{clearTimeout(t);$('#dbnote').innerHTML='';const o=keepOpen();plans=s.docs.map(d=>({id:d.id,...d.data(),open:o.has(d.id)}));ready=true;render()},
     e=>{clearTimeout(t);ready=true;$('#dbnote').innerHTML='<div class="note">No se pudieron cargar los planes. Revisa las reglas de Firestore.</div>';render()});
+  onSnapshot(doc(db,'meta','caras'),s=>{caras=s.exists()?{...s.data()}:{};render()},()=>{});
   onSnapshot(doc(db,'meta','menus'),s=>{menus=s.exists()?JSON.parse(JSON.stringify(s.data())):null;renderMenus()},()=>{});
   onSnapshot(doc(db,'meta','presupuesto'),s=>{pres=s.exists()?JSON.parse(JSON.stringify(s.data())):null;render()},()=>{});
   onSnapshot(collection(db,'ideas'),s=>{ideas=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
