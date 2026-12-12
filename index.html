@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navidad en Barcelona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Changa+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, cálido, de cuento ilustrado; una familia jugando a organizar.
+   IDEA: una bola de nieve gigante en un cielo amarillo, estilo libro pop-up (referencia Karl).
+   PICTURE: el globo azul sale desde abajo con casitas de techos coral, un árbol y nieve cayendo.
+   COLOUR and TYPE: amarillo #ffe600 lienzo, azul #007fff globo, tinta #333, blanco nieve; coral solo en la ilustración. Changa One + Arial.
+   LAYOUT: nav centrada arriba, escena, marcador de estrellas, luego la vista activa a ancho completo. */
+:root{color-scheme:light dark;--sky:light-dark(#ffe600,#0f1c40);--ink:light-dark(#333333,#fff6c4);--paper:light-dark(#ffffff,#172a5c);--globe:#007fff;--line:light-dark(#333333,#fff6c4);--soft:light-dark(#fff7a8,#1d3470);--coral:#ef3b2c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:'Changa One',Arial,sans-serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:2px solid var(--line);border-radius:0;padding:10px 16px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--globe);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{display:flex;justify-content:center;flex-wrap:wrap;padding:12px 8px 0}
+nav.top a{font:14px/1.43 Arial,sans-serif;text-transform:uppercase;color:var(--ink);text-decoration:none;padding:10px 16px;position:relative}
+nav.top a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:4px;width:20px;margin-left:-10px;border-bottom:2px solid var(--ink)}
+</style>
+<nav class="top" aria-label="Secciones">
+  <a href="#planes">Planes</a><a href="#calendario">Calendario</a><a href="#agenda">Agenda</a><a href="#cuentas">Cuentas</a><a href="#boletos">Boletos libres</a>
+</nav>
+
+<style>
+.hero{position:relative;height:clamp(250px,38vw,420px);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .count{position:absolute;left:0;right:0;bottom:clamp(14px,3vw,34px);text-align:center;color:#fff}
+.hero .count b{font-family:'Changa One',Arial,sans-serif;font-weight:400;font-size:clamp(30px,5vw,56px);line-height:.8;display:block}
+.hero .count span{font-size:14px}
+.flake{animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(460px)}}
+</style>
+<header class="hero" aria-label="Navidad en Barcelona, 17 de diciembre al 5 de enero">
+<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <path id="arc" d="M 330 330 A 300 300 0 0 1 870 330"/>
+    <g id="house"><rect x="0" y="40" width="70" height="110" fill="#d8d2c4" stroke="#333" stroke-width="3"/><path d="M-8 44 L35 0 L78 44 Z" fill="#ef3b2c" stroke="#333" stroke-width="3"/><path d="M8 28 L35 2 L62 28 Q50 22 35 30 Q20 22 8 28Z" fill="#fff"/><rect x="12" y="62" width="18" height="22" fill="#fff" stroke="#333" stroke-width="3"/><rect x="40" y="62" width="18" height="22" fill="#fff" stroke="#333" stroke-width="3"/><rect x="24" y="104" width="22" height="46" fill="#333"/></g>
+    <circle id="sf" r="5" fill="#fff"/>
+  </defs>
+  <circle cx="600" cy="560" r="400" fill="#007fff"/>
+  <text font-family="Changa One, Arial" font-size="66" fill="#fff"><textPath href="#arc" startOffset="50%" text-anchor="middle">Navidad en Barcelona</textPath></text>
+  <g transform="translate(1120 236) scale(.8)"><path d="M40 0 L90 70 L68 70 L104 120 L78 120 L116 176 L-36 176 L2 120 L-24 120 L12 70 L-10 70Z" fill="#333"/><path d="M40 -22 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2z" fill="#ffe600" stroke="#333" stroke-width="3"/><circle cx="30" cy="92" r="7" fill="#ef3b2c"/><circle cx="62" cy="130" r="7" fill="#fff"/><circle cx="14" cy="150" r="7" fill="#ef3b2c"/><circle cx="80" cy="158" r="7" fill="#ef3b2c"/><rect x="28" y="176" width="24" height="30" fill="#333"/></g>
+  <use href="#house" x="90" y="280"/><use href="#house" x="190" y="250"/><use href="#house" x="290" y="300"/>
+  <use href="#house" x="840" y="300"/><use href="#house" x="940" y="245"/><use href="#house" x="1040" y="285"/>
+  <g id="snow"></g>
+</svg>
+<div class="count"><b id="countBig">Navidad en familia</b><span id="countSub">17 dic 2026 – 5 ene 2027</span></div>
+</header>
+
+<style>
+.score{background:var(--paper);border-block:2px solid var(--line)}
+.score .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.p{display:flex;gap:12px;align-items:center;padding:14px 16px;border:0;border-inline-end:2px solid var(--line);text-align:left;min-height:84px;width:100%}
+.p:last-child{border-inline-end:0}
+.p[aria-pressed=true]{background:var(--soft)}
+.av{flex:none;width:52px;height:52px;border-radius:1440px;background:var(--globe);color:#fff;display:grid;place-items:center;font:28px/1 'Changa One',Arial}
+.p small{display:block;font-size:13px;opacity:.85}
+.p strong{font-family:'Changa One',Arial;font-weight:400;font-size:20px}
+@media(max-width:760px){.p{padding:10px;gap:8px}.av{width:40px;height:40px;font-size:22px}.p strong{font-size:18px}.score .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.p:nth-child(2){border-inline-end:0}.p:nth-child(-n+2){border-bottom:2px solid var(--line)}}
+.mine{padding:14px max(5vw,16px);border-bottom:2px solid var(--line)}
+.mine ul{margin:6px 0 0;padding-left:20px}
+</style>
+<section class="score" aria-label="Marcador de estrellas">
+  <div class="wrap" id="score"></div>
+</section>
+<div class="mine" id="mine" hidden></div>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.bar h2{font-size:clamp(32px,5vw,52px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--sky)}
+.main-btn{background:var(--globe);color:#fff;border-color:var(--globe);font:20px/1 'Changa One',Arial}
+.note{border:2px dashed var(--line);padding:12px 16px;margin-bottom:20px;background:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px}
+.card{background:var(--paper);border:2px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card.opt{border-style:dashed}
+.ch{display:flex;gap:14px;align-items:center}
+.day{flex:none;width:72px;height:72px;border-radius:1440px;background:var(--globe);color:#fff;display:grid;place-content:center;text-align:center;line-height:1}
+.day b{font:30px/.85 'Changa One',Arial}.day small{font-size:13px}
+.card h3{font-size:clamp(22px,2.4vw,28px)}
+.meta{margin:4px 0 0;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st{font-size:14px;padding:6px 12px;min-height:40px}
+.st[data-s=hecho]{background:var(--ink);color:var(--sky)}
+.who{font-size:14px}
+.costs{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;border-top:2px solid var(--line);padding-top:10px}
+.costs b{white-space:nowrap}
+.tot{margin-left:auto;font-family:'Changa One',Arial;font-size:20px;white-space:nowrap}
+.prog{height:12px;border:2px solid var(--line)}
+.prog i{display:block;height:100%;background:var(--globe)}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.tasks input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--globe)}
+.tasks li.done span{text-decoration:line-through;opacity:.6}
+.add{display:flex;gap:8px;margin-top:8px}
+.add input{flex:1;border:2px solid var(--line);background:transparent;padding:8px 10px;min-height:44px;font-size:16px}
+.small{font-size:14px;margin:8px 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+a{color:inherit}
+.empty{padding:40px 0;font-size:18px}
+</style>
+<main>
+<section class="band view" id="v-planes"><div class="wrap">
+  <div class="bar"><h2>Planes</h2><div class="chips" id="filters"></div><button class="main-btn" id="newPlan">+ Crear plan</button></div>
+  <div id="dbnote"></div>
+  <div class="grid" id="plans"></div>
+</div></section>
+
+<style>
+.ag{list-style:none;margin:0;padding:0;border-top:2px solid var(--line)}
+.ag>li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:2px solid var(--line)}
+.ag .dd{font:34px/.85 'Changa One',Arial}.ag .dd small{display:block;font:14px/1.3 Arial;margin-top:6px}
+.ev{display:flex;gap:10px;align-items:baseline;padding:2px 0}
+.ev time{font-family:'Changa One',Arial;min-width:56px;white-space:nowrap}
+.ev.ms{font-weight:700}
+.free{opacity:.7;font-size:14px}
+.dani{display:inline-block;font-size:12px;border:2px solid var(--line);padding:0 6px;margin-left:6px}
+@media(max-width:600px){.ag>li{grid-template-columns:76px minmax(0,1fr)}.ag .dd{font-size:28px}}
+</style>
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-bottom:14px;align-items:center}
+.legend i{display:inline-block;width:18px;height:14px;vertical-align:-2px;margin-right:6px;background:var(--globe)}
+.legend i.o{background:transparent;border:2px dashed var(--globe)}.legend i.d{background:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--line);border-left:2px solid var(--line);min-width:840px}
+.cal .h{font:14px Arial,sans-serif;text-transform:uppercase;padding:8px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);background:var(--ink);color:var(--sky)}
+.cd{min-height:132px;padding:8px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);background:var(--paper);display:flex;flex-direction:column;gap:5px}
+.cd.out{background:transparent}.cd.out .n{opacity:.45}
+.cd .top{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cd .n{font:30px/.9 'Changa One',Arial,sans-serif}
+.cd.today .n{background:var(--globe);color:#fff;border-radius:1440px;width:40px;height:40px;display:grid;place-items:center;font-size:24px}
+.msx{font-size:13px;font-weight:700;line-height:1.25}
+.pc{display:block;text-align:left;width:100%;background:var(--globe);color:#fff;border:2px solid var(--globe);padding:4px 7px;min-height:0;font-size:13px;line-height:1.25}
+.pc.opt{background:transparent;color:var(--ink);border-style:dashed}
+.pc.done{background:var(--ink);border-color:var(--ink);color:var(--sky)}
+.calund{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:14px}.calund .pc{width:auto}
+.hint{display:none;font-size:14px}@media(max-width:900px){.hint{display:block;margin-bottom:8px}}
+</style>
+<section class="band view" id="v-calendario" hidden><div class="wrap">
+  <div class="bar"><h2>Calendario</h2></div>
+  <div class="legend"><span><i></i>Plan</span><span><i class="o"></i>Opcional o extra</span><span><i class="d"></i>¡Hecho!</span><span><span class="dani" style="margin:0 6px 0 0">Dani</span>Dani está</span></div>
+  <p class="hint">Desliza hacia el lado para ver toda la semana. Toca un plan para abrirlo.</p>
+  <div class="scroll"><div class="cal" id="cal"></div></div>
+  <div class="calund" id="calund"></div>
+</div></section>
+
+<section class="band view" id="v-agenda" hidden><div class="wrap">
+  <div class="bar"><h2>Agenda del viaje</h2></div>
+  <ol class="ag" id="agenda"></ol>
+</div></section>
+
+<style>
+.big{display:flex;flex-wrap:wrap;gap:20px 48px;margin-bottom:24px}
+.big div{font-size:14px}.big b{display:block;font:clamp(34px,5vw,56px)/1 'Changa One',Arial;font-weight:400}
+table{border-collapse:collapse;width:100%;background:var(--paper);border:2px solid var(--line)}
+th,td{padding:10px 12px;border-bottom:1px solid color-mix(in srgb,var(--line) 35%,transparent);text-align:left}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-family:'Changa One',Arial;font-size:18px;border-top:2px solid var(--line)}
+</style>
+<section class="band view" id="v-cuentas" hidden><div class="wrap">
+  <div class="bar"><h2>Cuentas por persona</h2></div>
+  <div class="big" id="bigs"></div>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="small">Precios oficiales consultados el 5 de diciembre de 2026; los marcados como estimados (tren y almuerzo en Girona) son aproximados. Dani cubre lo suyo.</p>
+</div></section>
+
+<style>
+.tix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px}
+.tk{background:var(--paper);border:2px solid var(--line);padding:18px 22px;position:relative;display:flex;flex-direction:column;gap:10px;
+ -webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.tk h3{font-size:22px}
+.tk .by{font-size:13px}
+.newidea{display:flex;gap:8px;margin-bottom:24px;max-width:720px}
+.newidea input{flex:1;border:2px solid var(--line);background:var(--paper);padding:10px 12px;min-height:48px;font-size:16px}
+</style>
+<section class="band view" id="v-boletos" hidden><div class="wrap">
+  <div class="bar"><h2>Boletos libres</h2></div>
+  <p class="small" style="max-width:640px">Ideas caseras y sin fecha: cualquiera puede dejar una, darle me gusta o convertirla en plan.</p>
+  <form class="newidea" id="ideaForm"><input id="ideaTxt" maxlength="120" placeholder="Ej.: noche de chocolate y villancicos" aria-label="Nueva idea"><button class="main-btn">Dejar idea</button></form>
+  <div class="tix" id="ideas"></div>
+</div></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg{background:var(--sky);border:2px solid var(--line);width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px}
+.dlg h2{font-size:32px;margin-bottom:14px}
+.f{display:grid;gap:4px;margin-bottom:12px;font-size:14px}
+.f input,.f select,.f textarea{border:2px solid var(--line);background:var(--paper);padding:8px 10px;min-height:44px;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--sky);padding:8px 16px;font-size:14px;z-index:10}
+</style>
+<div id="ov" class="ov" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script src="config.js"></script>
+<script src="semilla.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,getDoc,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+{
+const PEOPLE=[
+  {id:'irene',name:'Irene',i:'I',sub:'mamá'},
+  {id:'pilar',name:'Abuela Pilar',i:'P',sub:'abuela'},
+  {id:'salvador',name:'Salvador',i:'S',sub:'el explorador'},
+  {id:'dani',name:'Tía Dani',i:'D',sub:'24 dic – 4 ene'}];
+const ST=[['idea','Idea'],['agendado','Agendado'],['reservado','Reservado'],['hecho','¡Hecho!']];
+const MS=[
+  ['2026-12-17','13:30','Llegan la abuela Pilar y Salvador (vuelo AV180, T1)'],
+  ['2026-12-20','tarde','Limpieza en casa (2 h 30)'],['2026-12-22','17:30','Limpieza en casa (2 h)'],['2026-12-29','17:30','Limpieza en casa (2 h)'],
+  ['2026-12-24','','Llega la tía Dani · Nochebuena'],['2026-12-25','','Navidad'],
+  ['2026-12-31','','Nochevieja'],['2027-01-04','','Se va la tía Dani'],
+  ['2027-01-05','13:40','Vuelo de regreso AV19 (T1): salir con tiempo'],['2027-01-05','17:30','Limpieza en casa (3 h)']];
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Math.round((+n||0)*100)/100).toLocaleString('es-ES',{minimumFractionDigits:(n%1?2:0),maximumFractionDigits:2})+' €';
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>{const d=pd(s);return d?DIA[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]:'Sin fecha'};
+const pname=id=>(PEOPLE.find(p=>p.id===id)||{}).name||'';
+const pc=(p,id)=>(+(p.cost||{})[id]||0)+((p.people||[]).includes(id)?(+p.meal||0):0);
+const uid=()=>Math.random().toString(36).slice(2,10);
+let plans=[],ideas=[],db=null,ready=false,filter='todos';
+let me=null;try{me=localStorage.getItem('quien')}catch(e){}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,1800)}
+
+/* nieve */
+{const g=$('#snow');let h='';for(let k=0;k<28;k++){const x=Math.round(Math.random()*1200),dur=(6+Math.random()*8).toFixed(1),del=(-Math.random()*14).toFixed(1),r=(2+Math.random()*4).toFixed(1);h+=`<circle class="flake" cx="${x}" cy="0" r="${r}" fill="#fff" style="animation-duration:${dur}s;animation-delay:${del}s"/>`}g.innerHTML=h}
+
+/* cuenta regresiva */
+function countdown(){const now=new Date(),arr=new Date(2026,11,17,13,30),end=new Date(2027,0,5,13,40);
+  let big,sub;
+  if(now<arr){const d=Math.ceil((arr-now)/864e5);big=d===1?'¡Llegan mañana!':`Faltan ${d} días`;sub='para que lleguen la abuela y Salvador'}
+  else if(now<end){const d=Math.floor((now-new Date(2026,11,17))/864e5)+1;big=`Día ${d} de 20`;sub='¡a disfrutar!'}
+  else{big='¡Qué viaje!';sub='17 dic 2026 – 5 ene 2027'}
+  $('#countBig').textContent=big;$('#countSub').textContent=sub}
+
+/* estrellas: tareas hechas del encargado + reservado 2 + hecho 5 + ideas 1 */
+function stars(id){let s=0;for(const p of plans){if(p.owner!==id)continue;s+=(p.tasks||[]).filter(t=>t.done).length;if(p.status==='reservado')s+=2;if(p.status==='hecho')s+=7}
+  s+=ideas.filter(i=>i.by===id).length;return s}
+const rank=s=>s>=15?'Jefe de renos':s>=5?'Elfo organizador':'Duende aprendiz';
+
+function renderScore(){
+  $('#score').innerHTML=PEOPLE.map(p=>{const s=stars(p.id);return `<button class="p" data-me="${p.id}" aria-pressed="${me===p.id}"><span class="av">${p.i}</span><span><strong>${esc(p.name)}</strong><small>★ ${s} · ${rank(s)}</small><small>${me===p.id?'Eres tú':esc(p.sub)}</small></span></button>`}).join('');
+  const box=$('#mine');
+  if(!me){box.hidden=true;return}
+  const mine=plans.filter(p=>p.owner===me);
+  const pend=mine.flatMap(p=>(p.tasks||[]).filter(t=>!t.done).map(t=>({t:t.t,p})));
+  const owe=plans.reduce((a,p)=>a+pc(p,me),0);
+  box.hidden=false;
+  box.innerHTML=`<div class="wrap"><strong>${esc(pname(me))}:</strong> encargada/o de ${mine.length} plan${mine.length===1?'':'es'} · lo tuyo en todos los planes: <b>${eur(owe)}</b>`+
+   (pend.length?`<ul>${pend.slice(0,6).map(x=>`<li>${esc(x.t)} <span class="small">(${esc(x.p.title)})</span></li>`).join('')}</ul>${pend.length>6?`<span class="small">y ${pend.length-6} más</span>`:''}`:`<div class="small">${mine.length?'¡Sin tareas pendientes!':'Pídete un plan con “¡Me lo pido!”.'}</div>`)+`</div>`}
+
+function sorted(){return [...plans].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:(a.date||'9')>(b.date||'9')?1:(a.time||'')<(b.time||'')?-1:1)}
+
+function renderPlans(){
+  const F=[['todos','Todos'],['mios','Míos'],['libres','Sin encargado'],['pend','Por reservar']];
+  $('#filters').innerHTML=F.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  if(!ready){$('#plans').innerHTML='';return}
+  let list=sorted();
+  if(filter==='mios')list=list.filter(p=>me&&p.owner===me);
+  if(filter==='libres')list=list.filter(p=>!p.owner);
+  if(filter==='pend')list=list.filter(p=>p.status==='idea'||p.status==='agendado');
+  if(!list.length){$('#plans').innerHTML=`<p class="empty">${plans.length?'Nada en este filtro.':'Aún no hay planes. ¡Crea el primero!'}</p>`;return}
+  $('#plans').innerHTML=list.map(p=>{
+    const d=pd(p.date),tasks=p.tasks||[],done=tasks.filter(t=>t.done).length;
+    const tot=PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0);
+    const st=ST.find(s=>s[0]===p.status)||ST[0];
+    const link=(p.link||'').startsWith('https://')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir la web del plan</a>`:'';
+    return `<article class="card${p.optional?' opt':''}" data-id="${esc(p.id)}">
+     <div class="ch"><div class="day">${d?`<b>${d.getDate()}</b><small>${MES[d.getMonth()]}</small>`:'<small>sin<br>fecha</small>'}</div>
+      <div><h3>${esc(p.title)}${p.optional?' <span class="small">(opcional)</span>':''}</h3><p class="meta">${esc(fd(p.date))}${p.time?' · '+esc(p.time):''}${p.place?' · '+esc(p.place):''}</p></div></div>
+     <div class="row"><button class="st" data-act="status" data-s="${st[0]}" title="Cambiar estado">${st[1]}</button>
+      ${p.owner?`<span class="who">Encargada/o: <b>${esc(pname(p.owner))}</b></span>`:`<button class="st" data-act="claim">¡Me lo pido!</button>`}
+      ${p.bookBy&&p.status!=='reservado'&&p.status!=='hecho'?`<span class="who">Reservar antes del ${esc(fd(p.bookBy))}</span>`:''}</div>
+     <div class="costs">${PEOPLE.filter(x=>pc(p,x.id)>0).map(x=>`<span>${esc(x.name)} <b>${eur(pc(p,x.id))}</b></span>`).join('')||'<span>Gratis</span>'}<span class="tot">${eur(tot)}</span>${(+p.meal||+p.buffer)?`<span class="small" style="flex-basis:100%;margin:0">${[+p.meal?`Incluye comida de ${eur(p.meal)} por persona`:'',+p.buffer?`margen de ${eur(p.buffer)} para imprevistos`:''].filter(Boolean).join(' y ')}</span>`:''}</div>
+     <div class="prog" title="${done} de ${tasks.length} tareas"><i style="width:${tasks.length?Math.round(done/tasks.length*100):0}%"></i></div>
+     <details${p.open?' open':''}><summary>Tareas (${done}/${tasks.length}) y detalles</summary>
+      <ul class="tasks">${tasks.map((t,k)=>`<li class="${t.done?'done':''}"><input type="checkbox" data-act="tick" data-k="${k}" id="t-${esc(p.id)}-${k}" ${t.done?'checked':''}><label for="t-${esc(p.id)}-${k}"><span>${esc(t.t)}</span></label></li>`).join('')}</ul>
+      <form class="add" data-act="addtask"><input placeholder="Nueva tarea" aria-label="Nueva tarea"><button>Añadir</button></form>
+      ${p.costNote?`<p class="small"><b>Precio:</b> ${esc(p.costNote)}</p>`:''}
+      ${p.notes?`<p class="small">${esc(p.notes)}</p>`:''}
+      ${link?`<p class="small">${link}</p>`:''}
+      <div class="acts"><button data-act="edit">Editar</button>${p.owner?'<button data-act="unclaim">Soltar plan</button>':''}<button data-act="del">Borrar</button></div>
+     </details></article>`}).join('')}
+
+function tripDays(){const out=[];for(let d=new Date(2026,11,17);d<=new Date(2027,0,5);d.setDate(d.getDate()+1)){out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}return out}
+function renderAgenda(){
+  const days=tripDays(),undated=plans.filter(p=>!p.date||!days.includes(p.date));
+  $('#agenda').innerHTML=days.map(ds=>{const d=pd(ds);
+    const ev=[...MS.filter(m=>m[0]===ds).map(m=>`<div class="ev ms"><time>${esc(m[1]||'·')}</time><span>${esc(m[2])}</span></div>`),
+      ...sorted().filter(p=>p.date===ds).map(p=>`<div class="ev"><time>${esc(p.time||'·')}</time><span>${esc(p.title)}${p.owner?' · '+esc(pname(p.owner)):''}</span></div>`)];
+    const dani=ds>='2026-12-24'&&ds<='2027-01-04';
+    return `<li><div class="dd">${d.getDate()}<small>${DIA[d.getDay()]} · ${MES[d.getMonth()]}${dani?'<span class="dani">Dani</span>':''}</small></div><div>${ev.join('')||'<span class="free">Día libre: ¿sacamos un boleto libre?</span>'}</div></li>`}).join('')+
+   (undated.length?`<li><div class="dd">?<small>sin fecha</small></div><div>${undated.map(p=>`<div class="ev"><time>·</time><span>${esc(p.title)}</span></div>`).join('')}</div></li>`:'')}
+
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function renderCal(){
+  const st=new Date(2026,11,14),en=new Date(2027,0,10),today=iso(new Date()),L=sorted();
+  let h=['lun','mar','mié','jue','vie','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('');
+  for(const d=new Date(st);d<=en;d.setDate(d.getDate()+1)){const ds=iso(d),trip=ds>='2026-12-17'&&ds<='2027-01-05',dani=ds>='2026-12-24'&&ds<='2027-01-04';
+    h+=`<div class="cd${trip?'':' out'}${ds===today?' today':''}"><div class="top"><span class="n">${d.getDate()}</span>${d.getDate()===1||ds==='2026-12-14'?`<span class="small" style="margin:0">${MES[d.getMonth()]}</span>`:''}${dani?'<span class="dani">Dani</span>':''}</div>`+
+      MS.filter(m=>m[0]===ds).map(m=>`<div class="msx">${m[1]?esc(m[1])+' · ':''}${esc(m[2])}</div>`).join('')+
+      L.filter(p=>p.date===ds).map(p=>`<button class="pc${p.optional?' opt':''}${p.status==='hecho'?' done':''}" data-go="${esc(p.id)}">${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</button>`).join('')+`</div>`}
+  $('#cal').innerHTML=h;
+  const und=L.filter(p=>!p.date);
+  $('#calund').innerHTML=und.length?'<span>Sin fecha:</span>'+und.map(p=>`<button class="pc${p.optional?' opt':''}" data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(''):''}
+function renderCuentas(){
+  const L=sorted(),sum=id=>L.reduce((a,p)=>a+pc(p,id),0),buf=L.reduce((a,p)=>a+(+p.buffer||0),0),meals=L.reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+((p.people||[]).includes(x.id)?(+p.meal||0):0),0),0);
+  const all=PEOPLE.reduce((a,x)=>a+sum(x.id),0)+buf,opt=L.filter(p=>p.optional).reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+pc(p,x.id),0)+(+p.buffer||0),0);
+  $('#bigs').innerHTML=`<div><b>${eur(all)}</b>todos los planes</div><div><b>${eur(all-opt)}</b>sin los opcionales</div><div><b>${eur(meals)}</b>de eso, en comidas</div><div><b>${eur(buf)}</b>de margen</div>`+PEOPLE.map(x=>`<div><b>${eur(sum(x.id))}</b>${esc(x.name)}</div>`).join('');
+  $('#tbl').innerHTML=`<thead><tr><th>Plan</th>${PEOPLE.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}<th class="n">Margen</th><th class="n">Total</th></tr></thead><tbody>`+
+   L.map(p=>{return `<tr><td>${esc(p.title)}${p.optional?' (opcional)':''}<br><span class="small">${esc(fd(p.date))}</span></td>${PEOPLE.map(x=>`<td class="n">${pc(p,x.id)?eur(pc(p,x.id)):'–'}</td>`).join('')}<td class="n">${+p.buffer?eur(p.buffer):'–'}</td><td class="n"><b>${eur(PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0))}</b></td></tr>`}).join('')+
+   `</tbody><tfoot><tr><td>Total</td>${PEOPLE.map(x=>`<td class="n">${eur(sum(x.id))}</td>`).join('')}<td class="n">${eur(buf)}</td><td class="n">${eur(all)}</td></tr></tfoot>`}
+
+function renderIdeas(){
+  if(!ready){$('#ideas').innerHTML='';return}
+  const L=[...ideas].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length||(a.ts||0)-(b.ts||0));
+  $('#ideas').innerHTML=L.length?L.map(i=>{const lk=i.likes||[];return `<div class="tk" data-id="${esc(i.id)}"><h3>${esc(i.text)}</h3><div class="by">Idea de ${esc(pname(i.by)||'alguien')} · ${lk.length} me gusta${lk.length?' ('+lk.map(pname).map(esc).join(', ')+')':''}</div>
+    <div class="acts"><button data-act="like" aria-pressed="${!!(me&&lk.includes(me))}">${me&&lk.includes(me)?'Ya no me gusta':'Me gusta'}</button><button data-act="toplan">Convertir en plan</button><button data-act="delidea">Borrar</button></div></div>`}).join(''):'<p class="empty">Todavía no hay boletos. ¡Deja la primera idea!</p>'}
+
+function render(){renderScore();renderPlans();renderCal();renderAgenda();renderCuentas();renderIdeas()}
+
+/* rutas */
+function route(){const h=(location.hash||'#planes').slice(1);const v=['planes','calendario','agenda','cuentas','boletos'].includes(h)?h:'planes';
+  for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
+  for(const a of document.querySelectorAll('nav.top a')){if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
+addEventListener('hashchange',route);
+
+/* guardar: una escritura a la vez por documento */
+const queue={};
+function save(col,obj){if(!db){toast('Falta conectar Firebase: no se guardó');return}
+  const {id,open,...data}=obj;const k=col+'/'+id;
+  queue[k]=(queue[k]||Promise.resolve()).then(()=>setDoc(doc(db,col,id),JSON.parse(JSON.stringify(data)))).then(()=>toast('Guardado'),()=>toast('No se pudo guardar'))}
+function remove(col,id){if(!db)return;deleteDoc(doc(db,col,id)).then(()=>toast('Borrado'),()=>toast('No se pudo borrar'))}
+function upd(id,fn){const p=plans.find(x=>x.id===id);if(!p)return;fn(p);render();save('plans',p)}
+
+/* quién soy */
+function askWho(after){const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="¿Quién eres?"><h2>¿Quién eres?</h2><div class="chips">${PEOPLE.map(p=>`<button class="chip" data-pick="${p.id}">${esc(p.name)}</button>`).join('')}</div><div class="acts"><button data-close>Cancelar</button></div></div>`;
+  ov.onclick=e=>{const b=e.target.closest('[data-pick]');if(b){setMe(b.dataset.pick);close();after&&after()}else if(e.target===ov||e.target.closest('[data-close]'))close()}}
+function setMe(id){me=me===id?null:id;try{me?localStorage.setItem('quien',me):localStorage.removeItem('quien')}catch(e){}render()}
+function close(){const ov=$('#ov');ov.hidden=true;ov.innerHTML=''}
+
+/* editor */
+function editPlan(p){const isNew=!p;p=p||{id:uid(),title:'',status:'idea',owner:me||'',cost:{},tasks:[]};
+  const ov=$('#ov');ov.hidden=false;const c=p.cost||{};
+  ov.innerHTML=`<form class="dlg" role="dialog" aria-modal="true" aria-label="Plan"><h2>${isNew?'Nuevo plan':'Editar plan'}</h2>
+   <label class="f">Nombre del plan<input name="title" required maxlength="80" value="${esc(p.title)}"></label>
+   <div class="two"><label class="f">Fecha<input type="date" name="date" min="2026-12-17" max="2027-01-05" value="${esc(p.date||'')}"></label><label class="f">Hora<input type="time" name="time" value="${esc(p.time||'')}"></label></div>
+   <label class="f">Lugar y cómo llegar<input name="place" maxlength="160" value="${esc(p.place||'')}"></label>
+   <div class="two"><label class="f">Encargada/o<select name="owner"><option value="">Nadie todavía</option>${PEOPLE.map(x=>`<option value="${x.id}" ${p.owner===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+   <label class="f">Reservar antes del<input type="date" name="bookBy" value="${esc(p.bookBy||'')}"></label></div>
+   <fieldset class="f" style="border:2px solid var(--line);padding:10px"><legend>Entradas y transporte de cada uno (€)</legend><div class="four">${PEOPLE.map(x=>`<label class="f">${esc(x.name)}<input type="number" min="0" step="0.01" inputmode="decimal" name="c_${x.id}" value="${+c[x.id]||''}"></label>`).join('')}</div></fieldset>
+   <fieldset class="f" style="border:2px solid var(--line);padding:10px"><legend>Quiénes van</legend><div class="chips">${PEOPLE.map(x=>`<label class="small" style="margin:0 12px 0 0"><input type="checkbox" name="g_${x.id}" ${(p.people||[]).includes(x.id)?'checked':''}> ${esc(x.name)}</label>`).join('')}</div>
+   <label class="f" style="margin-top:8px">Comida por persona (€)<input type="number" min="0" step="1" inputmode="decimal" name="meal" value="${p.meal??0}"></label><label class="f">Margen del plan para imprevistos (€)<input type="number" min="0" step="1" inputmode="decimal" name="buffer" value="${p.buffer??10}"></label></fieldset>
+   <label class="f">Nota de precio<input name="costNote" maxlength="300" value="${esc(p.costNote||'')}"></label>
+   <label class="f">Tareas (una por línea)<textarea name="tasks" rows="5">${esc((p.tasks||[]).map(t=>t.t).join('\n'))}</textarea></label>
+   <label class="f">Notas<textarea name="notes" rows="3">${esc(p.notes||'')}</textarea></label>
+   <label class="f">Enlace (https://…)<input name="link" type="url" value="${esc(p.link||'')}"></label>
+   <label class="small"><input type="checkbox" name="optional" ${p.optional?'checked':''}> Plan opcional</label>
+   <div class="acts"><button class="main-btn">Guardar</button><button type="button" data-close>Cancelar</button></div></form>`;
+  const f=ov.querySelector('form');f.querySelector('input').focus();
+  ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-close]'))close()};
+  f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),old=p.tasks||[];
+    const n={...p,title:v.get('title').trim(),date:v.get('date'),time:v.get('time'),place:v.get('place').trim(),owner:v.get('owner'),bookBy:v.get('bookBy'),costNote:v.get('costNote').trim(),notes:v.get('notes').trim(),link:v.get('link').trim(),optional:!!v.get('optional'),
+      cost:Object.fromEntries(PEOPLE.map(x=>[x.id,+v.get('c_'+x.id)||0])),meal:+v.get('meal')||0,buffer:+v.get('buffer')||0,people:PEOPLE.filter(x=>v.get('g_'+x.id)).map(x=>x.id),
+      tasks:v.get('tasks').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,done:!!(old.find(o=>o.t===t)||{}).done}))};
+    if(!n.title)return;
+    if(isNew){n.createdBy=me||'';plans.push(n)}else Object.assign(plans.find(x=>x.id===p.id),n);
+    close();render();save('plans',n)}}
+
+function confirmBox(msg,yes){const ov=$('#ov');ov.hidden=false;
+  ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h2>${esc(msg)}</h2><div class="acts"><button class="main-btn" data-yes>Sí, borrar</button><button data-close>Cancelar</button></div></div>`;
+  ov.onclick=e=>{if(e.target.closest('[data-yes]')){close();yes()}else if(e.target===ov||e.target.closest('[data-close]'))close()}}
+
+/* eventos */
+document.addEventListener('click',e=>{
+  const gt=e.target.closest('[data-go]');if(gt){const id=gt.dataset.go,p=plans.find(x=>x.id===id);if(p)p.open=true;filter='todos';location.hash='planes';route();renderPlans();
+    setTimeout(()=>{const c=[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id);if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);return}
+  const who=e.target.closest('[data-me]');if(who){setMe(who.dataset.me);return}
+  const f=e.target.closest('[data-f]');if(f){filter=f.dataset.f;if(filter==='mios'&&!me){askWho(()=>renderPlans())}renderPlans();return}
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const card=b.closest('.card'),tk=b.closest('.tk'),a=b.dataset.act;
+  if(card){const id=card.dataset.id,p=plans.find(x=>x.id===id);if(!p)return;
+    if(a==='status')upd(id,p=>{const i=ST.findIndex(s=>s[0]===p.status);p.status=ST[(i+1)%ST.length][0];if(p.status==='hecho')toast('¡Plan hecho! +7 estrellas')});
+    if(a==='claim'){const go=()=>upd(id,p=>{p.owner=me});me?go():askWho(go)}
+    if(a==='unclaim')upd(id,p=>{p.owner=''});
+    if(a==='edit')editPlan(p);
+    if(a==='del')confirmBox('¿Borrar “'+p.title+'”?',()=>{plans=plans.filter(x=>x.id!==id);render();remove('plans',id)})}
+  if(tk){const id=tk.dataset.id,i=ideas.find(x=>x.id===id);if(!i)return;
+    if(a==='like'){const go=()=>{const l=new Set(i.likes||[]);l.has(me)?l.delete(me):l.add(me);i.likes=[...l];render();save('ideas',i)};me?go():askWho(go)}
+    if(a==='toplan')editPlan({id:uid(),title:i.text,status:'idea',owner:me||'',cost:{},tasks:[]});
+    if(a==='delidea')confirmBox('¿Borrar esta idea?',()=>{ideas=ideas.filter(x=>x.id!==id);render();remove('ideas',id)})}
+});
+document.addEventListener('change',e=>{const t=e.target.closest('input[data-act=tick]');if(!t)return;
+  const id=t.closest('.card').dataset.id,k=+t.dataset.k;
+  upd(id,p=>{p.open=true;p.tasks[k].done=t.checked;if(t.checked&&p.owner)toast('+1 estrella para '+pname(p.owner))})});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-act=addtask]');if(!f)return;e.preventDefault();
+  const v=f.querySelector('input').value.trim();if(!v)return;upd(f.closest('.card').dataset.id,p=>{p.open=true;(p.tasks=p.tasks||[]).push({t:v,done:false})})});
+$('#ideaForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ideaTxt').value.trim();if(!v)return;
+  const go=()=>{const i={id:uid(),text:v,by:me||'',likes:[],ts:Date.now()};ideas.push(i);$('#ideaTxt').value='';render();save('ideas',i)};me?go():askWho(go)});
+$('#newPlan').addEventListener('click',()=>editPlan());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden&&!$('#pinIn'))close()});
+
+/* datos compartidos */
+const CFG=window.FAMILIA_CONFIG||{},SEM=window.SEMILLA||{plans:[],ideas:[]};
+function local(){plans=SEM.plans.map(p=>({...JSON.parse(JSON.stringify(p))}));ideas=SEM.ideas.map(i=>({...i}));ready=true;
+  $('#dbnote').innerHTML='<div class="note">Vista de prueba: falta poner la configuración de Firebase en config.js, así que los cambios no se guardan.</div>';render()}
+async function seedIfNeeded(){const m=doc(db,'meta','app');const s=await getDoc(m);if(s.exists())return;
+  const b=writeBatch(db);for(const p of SEM.plans){const {id,...d}=p;b.set(doc(db,'plans',id),d)}for(const i of SEM.ideas){const {id,...d}=i;b.set(doc(db,'ideas',id),d)}
+  b.set(m,{seeded:true,at:Date.now()});await b.commit()}
+async function connect(){
+  if(!CFG.firebase||!CFG.firebase.apiKey){local();return}
+  try{db=getFirestore(initializeApp(CFG.firebase))}catch(e){local();return}
+  const t=setTimeout(()=>{$('#dbnote').innerHTML='<div class="note">Todavía no se pudieron cargar los planes. Revisa la conexión.</div>'},10000);
+  try{await seedIfNeeded()}catch(e){}
+  const keepOpen=()=>new Set(plans.filter(p=>p.open).map(p=>p.id));
+  onSnapshot(collection(db,'plans'),s=>{clearTimeout(t);$('#dbnote').innerHTML='';const o=keepOpen();plans=s.docs.map(d=>({id:d.id,...d.data(),open:o.has(d.id)}));ready=true;render()},
+    e=>{clearTimeout(t);ready=true;$('#dbnote').innerHTML='<div class="note">No se pudieron cargar los planes. Revisa las reglas de Firestore.</div>';render()});
+  onSnapshot(collection(db,'ideas'),s=>{ideas=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
+}
+/* PIN familiar opcional (solo para que nadie entre por accidente) */
+function gate(go){const pin=String(CFG.pin||'');let ok=!pin;try{ok=ok||localStorage.getItem('pinok')===pin}catch(e){}
+  if(ok){go();return}
+  const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<form class="dlg" role="dialog" aria-modal="true" aria-label="PIN familiar"><h2>PIN familiar</h2><label class="f">Escribe el PIN<input id="pinIn" inputmode="numeric" autocomplete="off"></label><p class="small" id="pinErr" hidden>Ese no es. Pregúntale a Irene.</p><div class="acts"><button class="main-btn">Entrar</button></div></form>`;
+  ov.onclick=null;const f=ov.querySelector('form');$('#pinIn').focus();
+  f.onsubmit=e=>{e.preventDefault();if($('#pinIn').value.trim()===pin){try{localStorage.setItem('pinok',pin)}catch(e){}close();go()}else $('#pinErr').hidden=false}}
+route();countdown();setInterval(countdown,60000);render();gate(connect);
+}
+</script>
+</body>
+</html>
