@@ -16,7 +16,7 @@ App para organizar en familia los planes del viaje (17 dic 2026 – 5 ene 2027).
 3. En la pestaña **Reglas**, borra lo que haya, pega el contenido de `firestore.rules` y dale a **Publicar**.
 4. Ve a **Configuración del proyecto** (el engranaje) **> Tus apps**, toca el ícono web `</>` y registra una app (por ejemplo `app familia`). No hace falta Firebase Hosting.
 5. Copia los valores de `firebaseConfig` (apiKey, authDomain, projectId, etc.) dentro de `config.js`. Estos valores no son secretos: están hechos para ir en una página web.
-6. Si quieres, escribe un PIN en `pin`.
+6. El PIN familiar ya está puesto: `2026`. Se pide una sola vez en cada teléfono.
 
 ## 2. GitHub (unos 5 min, sin instalar nada)
 
@@ -42,4 +42,5 @@ Cada cambio que se suba al repositorio se publica solo en Vercel.
 ## Para tener en cuenta
 
 - Quien tenga el enlace puede ver la app, y editarla si pasa el PIN. El PIN solo evita que alguien entre por accidente: no es seguridad de verdad.
+- Tu presupuesto (disponible y gastos fijos) no va en el código: lo escribes en la pestaña Cuentas de la app y se guarda en Firebase.
 - Las reglas permiten editar hasta el 1 de febrero de 2027. Después la app queda de recuerdo, solo para ver.

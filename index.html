@@ -156,7 +156,7 @@ a{color:inherit}
 .hint{display:none;font-size:14px}@media(max-width:900px){.hint{display:block;margin-bottom:8px}}
 </style>
 <section class="band view" id="v-calendario" hidden><div class="wrap">
-  <div class="bar"><h2>Calendario</h2></div>
+  <div class="bar"><h2>Calendario</h2><div class="chips"><button class="chip" data-dl="pdf">Descargar itinerario (PDF)</button><button class="chip" data-dl="ics">Agregar al calendario del celular</button><button class="chip" data-dl="wa">Copiar para WhatsApp</button><button class="chip" data-emo aria-pressed="true">Con emojis</button></div></div>
   <div class="legend"><span><i></i>Plan</span><span><i class="o"></i>Opcional o extra</span><span><i class="d"></i>¡Hecho!</span><span><span class="dani" style="margin:0 6px 0 0">Dani</span>Dani está</span></div>
   <p class="hint">Desliza hacia el lado para ver toda la semana. Toca un plan para abrirlo.</p>
   <div class="scroll"><div class="cal" id="cal"></div></div>
@@ -164,7 +164,7 @@ a{color:inherit}
 </div></section>
 
 <section class="band view" id="v-agenda" hidden><div class="wrap">
-  <div class="bar"><h2>Agenda del viaje</h2></div>
+  <div class="bar"><h2>Agenda del viaje</h2><div class="chips"><button class="chip" data-dl="pdf">Descargar itinerario (PDF)</button><button class="chip" data-dl="ics">Agregar al calendario del celular</button><button class="chip" data-dl="wa">Copiar para WhatsApp</button><button class="chip" data-emo aria-pressed="true">Con emojis</button></div></div>
   <ol class="ag" id="agenda"></ol>
 </div></section>
 
@@ -178,6 +178,17 @@ tfoot td{font-family:'Changa One',Arial;font-size:18px;border-top:2px solid var(
 </style>
 <section class="band view" id="v-cuentas" hidden><div class="wrap">
   <div class="bar"><h2>Cuentas por persona</h2></div>
+  <style>
+.pres{background:var(--paper);border:2px solid var(--line);padding:18px;margin-bottom:28px;max-width:760px}
+.pres h3{font-size:28px;margin-bottom:4px}
+.pres table{border:0;background:transparent}.pres td{border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);padding:8px 6px}
+.pres input{border:2px solid var(--line);background:transparent;padding:6px 8px;min-height:40px;font-size:16px;width:100%}
+.pres input.num{width:110px;text-align:right}
+.pres .res{font:clamp(30px,5vw,44px)/1 'Changa One',Arial,sans-serif;margin-top:12px}
+.pres .x{min-height:40px;padding:4px 10px}
+</style>
+  <div class="pres" id="pres"></div>
+  <h3 style="font-size:24px;margin:0 0 12px">Todos los planes, por persona</h3>
   <div class="big" id="bigs"></div>
   <div class="scroll"><table id="tbl"></table></div>
   <p class="small">Precios oficiales consultados el 5 de diciembre de 2026; los marcados como estimados (tren y almuerzo en Girona) son aproximados. Dani cubre lo suyo.</p>
@@ -226,13 +237,19 @@ const PEOPLE=[
   {id:'pilar',name:'Abuela Pilar',i:'P',sub:'abuela'},
   {id:'salvador',name:'Salvador',i:'S',sub:'el explorador'},
   {id:'dani',name:'Tía Dani',i:'D',sub:'24 dic – 4 ene'}];
+const PAYER={irene:'irene',pilar:'irene',salvador:'irene',dani:'dani'};
+const payOf=id=>PEOPLE.filter(x=>PAYER[x.id]===id).map(x=>x.id);
+const DEFPRES={disponible:0,extras:[{t:'Compra de casa',v:450},{t:'Transporte (Uber al aeropuerto y metro)',v:205},{t:'Planes caseros (boletos libres)',v:100}]};
+let pres=null;
 const ST=[['idea','Idea'],['agendado','Agendado'],['reservado','Reservado'],['hecho','¡Hecho!']];
 const MS=[
-  ['2026-12-17','13:30','Llegan la abuela Pilar y Salvador (vuelo AV180, T1)'],
-  ['2026-12-20','tarde','Limpieza en casa (2 h 30)'],['2026-12-22','17:30','Limpieza en casa (2 h)'],['2026-12-29','17:30','Limpieza en casa (2 h)'],
-  ['2026-12-24','','Llega la tía Dani · Nochebuena'],['2026-12-25','','Navidad'],
-  ['2026-12-31','','Nochevieja'],['2027-01-04','','Se va la tía Dani'],
-  ['2027-01-05','13:40','Vuelo de regreso AV19 (T1): salir con tiempo'],['2027-01-05','17:30','Limpieza en casa (3 h)']];
+  ['2026-12-17','13:30','Llegan la abuela Pilar y Salvador (vuelo AV180, T1)','✈️'],
+  ['2026-12-20','tarde','Limpieza en casa (2 h 30)','🧹'],['2026-12-22','17:30','Limpieza en casa (2 h)','🧹'],['2026-12-29','17:30','Limpieza en casa (2 h)','🧹'],
+  ['2026-12-24','','Llega la tía Dani · Nochebuena','🎄'],['2026-12-25','','Navidad','🎁'],
+  ['2026-12-31','','Nochevieja','🥂'],['2027-01-04','','Se va la tía Dani','👋'],
+  ['2027-01-05','13:40','Vuelo de regreso AV19 (T1): salir con tiempo','✈️'],['2027-01-05','17:30','Limpieza en casa (3 h)','🧹']];
+const DEFIDEAS=['Noche de películas navideñas','Juegos de mesa en casa','Karaoke de villancicos','Salir a caminar por el barrio'];
+let waEmoji=true;
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 const $=s=>document.querySelector(s);
@@ -242,6 +259,9 @@ const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new 
 const fd=s=>{const d=pd(s);return d?DIA[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()]:'Sin fecha'};
 const pname=id=>(PEOPLE.find(p=>p.id===id)||{}).name||'';
 const pc=(p,id)=>(+(p.cost||{})[id]||0)+((p.people||[]).includes(id)?(+p.meal||0):0);
+const bc=(p,id)=>p.backup?0:(p.paid?0:(+(p.cost||{})[id]||0))+((p.people||[]).includes(id)?(+p.meal||0):0);
+const bb=p=>p.backup?0:(+p.buffer||0);
+const tag=p=>p.backup?' (plan B)':p.optional?' (opcional)':'';
 const uid=()=>Math.random().toString(36).slice(2,10);
 let plans=[],ideas=[],db=null,ready=false,filter='todos';
 let me=null;try{me=localStorage.getItem('quien')}catch(e){}
@@ -272,9 +292,17 @@ function renderScore(){
   const pend=mine.flatMap(p=>(p.tasks||[]).filter(t=>!t.done).map(t=>({t:t.t,p})));
   const owe=plans.reduce((a,p)=>a+pc(p,me),0);
   box.hidden=false;
-  box.innerHTML=`<div class="wrap"><strong>${esc(pname(me))}:</strong> encargada/o de ${mine.length} plan${mine.length===1?'':'es'} · lo tuyo en todos los planes: <b>${eur(owe)}</b>`+
+  box.innerHTML=`<div class="wrap"><strong>${esc(pname(me))}:</strong> encargada/o de ${mine.length} plan${mine.length===1?'':'es'} · ${payNote(me)}`+
    (pend.length?`<ul>${pend.slice(0,6).map(x=>`<li>${esc(x.t)} <span class="small">(${esc(x.p.title)})</span></li>`).join('')}</ul>${pend.length>6?`<span class="small">y ${pend.length-6} más</span>`:''}`:`<div class="small">${mine.length?'¡Sin tareas pendientes!':'Pídete un plan con “¡Me lo pido!”.'}</div>`)+`</div>`}
 
+function payNote(id){const payer=PAYER[id]||id,g=payOf(payer);
+  if(id==='pilar'){const mine=plans.reduce((a,p)=>a+bc(p,'pilar'),0);return `tu parte en los planes: <b>${eur(mine)}</b>. Irene la tiene cubierta; si quieres aportar, es cuando tú quieras`}
+  const amt=plans.reduce((a,p)=>a+g.reduce((b,x)=>b+bc(p,x),0)+(payer==='irene'?bb(p):0),0);
+  if(payer!==id)return `lo tuyo lo paga ${esc(pname(payer))}`;
+  if(g.length>1)return `pagas lo tuyo, ${g.filter(x=>x!==id).map(x=>'lo de '+esc(pname(x))).join(' y ')}: <b>${eur(amt)}</b> por pagar en planes (con margen)`;
+  return `lo tuyo en todos los planes: <b>${eur(amt)}</b>`}
+function freeIdeas(){const L=ideas.length?[...ideas].sort((a,b)=>(b.likes||[]).length-(a.likes||[]).length||(a.ts||0)-(b.ts||0)).map(i=>i.text):DEFIDEAS;const m={};let k=0;
+  for(const ds of tripDays()){if(ds==='2027-01-05')continue;if(!plans.some(p=>p.date===ds&&!p.backup))m[ds]=L[k++%L.length]}return m}
 function sorted(){return [...plans].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:(a.date||'9')>(b.date||'9')?1:(a.time||'')<(b.time||'')?-1:1)}
 
 function renderPlans(){
@@ -291,9 +319,9 @@ function renderPlans(){
     const tot=PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0);
     const st=ST.find(s=>s[0]===p.status)||ST[0];
     const link=(p.link||'').startsWith('https://')?`<a href="${esc(p.link)}" target="_blank" rel="noopener">Abrir la web del plan</a>`:'';
-    return `<article class="card${p.optional?' opt':''}" data-id="${esc(p.id)}">
+    return `<article class="card${p.optional||p.backup?' opt':''}" data-id="${esc(p.id)}">
      <div class="ch"><div class="day">${d?`<b>${d.getDate()}</b><small>${MES[d.getMonth()]}</small>`:'<small>sin<br>fecha</small>'}</div>
-      <div><h3>${esc(p.title)}${p.optional?' <span class="small">(opcional)</span>':''}</h3><p class="meta">${esc(fd(p.date))}${p.time?' · '+esc(p.time):''}${p.place?' · '+esc(p.place):''}</p></div></div>
+      <div><h3>${esc(p.title)}${tag(p)?` <span class="small">${tag(p).trim()}</span>`:''}${p.paid?' <span class="small">· entradas pagadas</span>':''}</h3><p class="meta">${esc(fd(p.date))}${p.time?' · '+esc(p.time):''}${p.place?' · '+esc(p.place):''}</p>${p.food?`<p class="meta"><b>Comida:</b> ${esc(p.food)}</p>`:''}</div></div>
      <div class="row"><button class="st" data-act="status" data-s="${st[0]}" title="Cambiar estado">${st[1]}</button>
       ${p.owner?`<span class="who">Encargada/o: <b>${esc(pname(p.owner))}</b></span>`:`<button class="st" data-act="claim">¡Me lo pido!</button>`}
       ${p.bookBy&&p.status!=='reservado'&&p.status!=='hecho'?`<span class="who">Reservar antes del ${esc(fd(p.bookBy))}</span>`:''}</div>
@@ -309,32 +337,53 @@ function renderPlans(){
      </details></article>`}).join('')}
 
 function tripDays(){const out=[];for(let d=new Date(2026,11,17);d<=new Date(2027,0,5);d.setDate(d.getDate()+1)){out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))}return out}
-function renderAgenda(){
+function renderAgenda(){const FI=freeIdeas();
   const days=tripDays(),undated=plans.filter(p=>!p.date||!days.includes(p.date));
   $('#agenda').innerHTML=days.map(ds=>{const d=pd(ds);
     const ev=[...MS.filter(m=>m[0]===ds).map(m=>`<div class="ev ms"><time>${esc(m[1]||'·')}</time><span>${esc(m[2])}</span></div>`),
       ...sorted().filter(p=>p.date===ds).map(p=>`<div class="ev"><time>${esc(p.time||'·')}</time><span>${esc(p.title)}${p.owner?' · '+esc(pname(p.owner)):''}</span></div>`)];
-    const dani=ds>='2026-12-24'&&ds<='2027-01-04';
-    return `<li><div class="dd">${d.getDate()}<small>${DIA[d.getDay()]} · ${MES[d.getMonth()]}${dani?'<span class="dani">Dani</span>':''}</small></div><div>${ev.join('')||'<span class="free">Día libre: ¿sacamos un boleto libre?</span>'}</div></li>`}).join('')+
+    const dani=ds>='2026-12-24'&&ds<='2027-01-04',fi=FI[ds];
+    return `<li><div class="dd">${d.getDate()}<small>${DIA[d.getDay()]} · ${MES[d.getMonth()]}${dani?'<span class="dani">Dani</span>':''}</small></div><div>${ev.join('')}${fi?`<div class="free">Día sin plan · idea: ${esc(fi)}</div>`:''}</div></li>`}).join('')+
    (undated.length?`<li><div class="dd">?<small>sin fecha</small></div><div>${undated.map(p=>`<div class="ev"><time>·</time><span>${esc(p.title)}</span></div>`).join('')}</div></li>`:'')}
 
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-function renderCal(){
+function renderCal(){const FI=freeIdeas();
   const st=new Date(2026,11,14),en=new Date(2027,0,10),today=iso(new Date()),L=sorted();
   let h=['lun','mar','mié','jue','vie','sáb','dom'].map(d=>`<div class="h">${d}</div>`).join('');
   for(const d=new Date(st);d<=en;d.setDate(d.getDate()+1)){const ds=iso(d),trip=ds>='2026-12-17'&&ds<='2027-01-05',dani=ds>='2026-12-24'&&ds<='2027-01-04';
     h+=`<div class="cd${trip?'':' out'}${ds===today?' today':''}"><div class="top"><span class="n">${d.getDate()}</span>${d.getDate()===1||ds==='2026-12-14'?`<span class="small" style="margin:0">${MES[d.getMonth()]}</span>`:''}${dani?'<span class="dani">Dani</span>':''}</div>`+
       MS.filter(m=>m[0]===ds).map(m=>`<div class="msx">${m[1]?esc(m[1])+' · ':''}${esc(m[2])}</div>`).join('')+
-      L.filter(p=>p.date===ds).map(p=>`<button class="pc${p.optional?' opt':''}${p.status==='hecho'?' done':''}" data-go="${esc(p.id)}">${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</button>`).join('')+`</div>`}
+      L.filter(p=>p.date===ds).map(p=>`<button class="pc${p.optional||p.backup?' opt':''}${p.status==='hecho'?' done':''}" data-go="${esc(p.id)}">${p.time?`<b>${esc(p.time)}</b> `:''}${esc(p.title)}</button>`).join('')+(FI[ds]?`<div class="free" style="font-size:13px">Idea: ${esc(FI[ds])}</div>`:'')+`</div>`}
   $('#cal').innerHTML=h;
   const und=L.filter(p=>!p.date);
-  $('#calund').innerHTML=und.length?'<span>Sin fecha:</span>'+und.map(p=>`<button class="pc${p.optional?' opt':''}" data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(''):''}
-function renderCuentas(){
-  const L=sorted(),sum=id=>L.reduce((a,p)=>a+pc(p,id),0),buf=L.reduce((a,p)=>a+(+p.buffer||0),0),meals=L.reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+((p.people||[]).includes(x.id)?(+p.meal||0):0),0),0);
+  $('#calund').innerHTML=und.length?'<span>Sin fecha:</span>'+und.map(p=>`<button class="pc${p.optional||p.backup?' opt':''}" data-go="${esc(p.id)}">${esc(p.title)}</button>`).join(''):''}
+function renderPres(){const P=pres||DEFPRES,L=sorted(),g=payOf('irene');
+  const plan=L.reduce((a,p)=>a+g.reduce((b,x)=>b+bc(p,x),0),0),buf=L.reduce((a,p)=>a+bb(p),0);
+  const opt=L.filter(p=>p.optional).reduce((a,p)=>a+g.reduce((b,x)=>b+bc(p,x),0)+bb(p),0);
+  const ex=(P.extras||[]).reduce((a,e)=>a+(+e.v||0),0),tot=plan+buf+ex,disp=+P.disponible||0,left=disp-tot;
+  $('#pres').innerHTML=`<h3>Presupuesto de Irene</h3><p class="small">Cuenta lo de Irene, la abuela Pilar y Salvador, aunque a veces la abuela pague lo suyo. Dani paga lo suyo.</p>
+  <table><tbody>
+  <tr><td><b>Disponible</b></td><td class="n"><input class="num" type="number" min="0" step="1" inputmode="decimal" data-pres="disp" value="${disp||''}" placeholder="0" aria-label="Disponible"></td><td></td></tr>
+  <tr><td>Planes: entradas por pagar y comidas de los 3<br><span class="small">No suma el plan B ni las entradas ya pagadas</span></td><td class="n">${eur(plan)}</td><td></td></tr>
+  <tr><td>Margen para imprevistos de los planes</td><td class="n">${eur(buf)}</td><td></td></tr>
+  ${(P.extras||[]).map((e,i)=>`<tr><td><input data-pres="t" data-i="${i}" value="${esc(e.t)}" aria-label="Gasto"></td><td class="n"><input class="num" type="number" min="0" step="1" inputmode="decimal" data-pres="v" data-i="${i}" value="${+e.v||''}" aria-label="Importe"></td><td><button class="x" data-pres-del="${i}" aria-label="Quitar">Quitar</button></td></tr>`).join('')}
+  <tr><td colspan="3"><button class="x" data-pres-add>+ Añadir gasto</button></td></tr>
+  <tr><td><b>Total</b></td><td class="n"><b>${eur(tot)}</b></td><td></td></tr>
+  <tr><td>De esto, la parte de la abuela Pilar<br><span class="small">La aporta cuando ella quiera; mientras tanto la cubre Irene</span></td><td class="n">${eur(L.reduce((a,p)=>a+bc(p,'pilar'),0))}</td><td></td></tr>
+  </tbody></table>
+  <div class="res">${disp?(left>=0?'Te sobran '+eur(left):'Te pasas '+eur(-left)):'Escribe cuánto tienes disponible'}</div>
+  ${disp&&opt?`<p class="small">Sin los planes opcionales: ${(left+opt)>=0?'te sobran '+eur(left+opt):'te pasas '+eur(-(left+opt))}.</p>`:''}`}
+function savePres(){render();save('meta',{id:'presupuesto',...JSON.parse(JSON.stringify(pres))})}
+document.addEventListener('change',e=>{const el=e.target.closest('[data-pres]');if(!el)return;pres=JSON.parse(JSON.stringify(pres||DEFPRES));
+  const k=el.dataset.pres,i=+el.dataset.i;if(k==='disp')pres.disponible=+el.value||0;if(k==='t')pres.extras[i].t=el.value.trim();if(k==='v')pres.extras[i].v=+el.value||0;savePres()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pres-add],[data-pres-del]');if(!a)return;pres=JSON.parse(JSON.stringify(pres||DEFPRES));
+  if(a.hasAttribute('data-pres-add'))pres.extras.push({t:'Nuevo gasto',v:0});else pres.extras.splice(+a.dataset.presDel,1);savePres()});
+function renderCuentas(){renderPres();
+  const L=sorted().filter(p=>!p.backup),sum=id=>L.reduce((a,p)=>a+pc(p,id),0),buf=L.reduce((a,p)=>a+(+p.buffer||0),0),meals=L.reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+((p.people||[]).includes(x.id)?(+p.meal||0):0),0),0);
   const all=PEOPLE.reduce((a,x)=>a+sum(x.id),0)+buf,opt=L.filter(p=>p.optional).reduce((a,p)=>a+PEOPLE.reduce((b,x)=>b+pc(p,x.id),0)+(+p.buffer||0),0);
   $('#bigs').innerHTML=`<div><b>${eur(all)}</b>todos los planes</div><div><b>${eur(all-opt)}</b>sin los opcionales</div><div><b>${eur(meals)}</b>de eso, en comidas</div><div><b>${eur(buf)}</b>de margen</div>`+PEOPLE.map(x=>`<div><b>${eur(sum(x.id))}</b>${esc(x.name)}</div>`).join('');
   $('#tbl').innerHTML=`<thead><tr><th>Plan</th>${PEOPLE.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}<th class="n">Margen</th><th class="n">Total</th></tr></thead><tbody>`+
-   L.map(p=>{return `<tr><td>${esc(p.title)}${p.optional?' (opcional)':''}<br><span class="small">${esc(fd(p.date))}</span></td>${PEOPLE.map(x=>`<td class="n">${pc(p,x.id)?eur(pc(p,x.id)):'–'}</td>`).join('')}<td class="n">${+p.buffer?eur(p.buffer):'–'}</td><td class="n"><b>${eur(PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0))}</b></td></tr>`}).join('')+
+   L.map(p=>{return `<tr><td>${esc(p.title)}${tag(p)}${p.paid?' · entradas pagadas':''}<br><span class="small">${esc(fd(p.date))}</span></td>${PEOPLE.map(x=>`<td class="n">${pc(p,x.id)?eur(pc(p,x.id)):'–'}</td>`).join('')}<td class="n">${+p.buffer?eur(p.buffer):'–'}</td><td class="n"><b>${eur(PEOPLE.reduce((a,x)=>a+pc(p,x.id),0)+(+p.buffer||0))}</b></td></tr>`}).join('')+
    `</tbody><tfoot><tr><td>Total</td>${PEOPLE.map(x=>`<td class="n">${eur(sum(x.id))}</td>`).join('')}<td class="n">${eur(buf)}</td><td class="n">${eur(all)}</td></tr></tfoot>`}
 
 function renderIdeas(){
@@ -345,6 +394,64 @@ function renderIdeas(){
 
 function render(){renderScore();renderPlans();renderCal();renderAgenda();renderCuentas();renderIdeas()}
 
+
+/* ===== descargables ===== */
+const DIAL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const longDate=ds=>{const d=pd(ds);return DIAL[d.getDay()][0].toUpperCase()+DIAL[d.getDay()].slice(1)+' '+d.getDate()+' de '+MESL[d.getMonth()]};
+const costLine=p=>PEOPLE.filter(x=>pc(p,x.id)>0).map(x=>x.name+' '+eur(pc(p,x.id))).join(' · ');
+function itin(){const L=sorted(),FI=freeIdeas();return tripDays().map(ds=>({ds,idea:FI[ds],dani:ds>='2026-12-24'&&ds<='2027-01-04',
+  items:[...MS.filter(m=>m[0]===ds).map(m=>({ms:true,time:m[1],title:m[2],emoji:m[3]})),...L.filter(p=>p.date===ds).map(p=>({p,time:p.time,title:p.title+tag(p),emoji:p.emoji}))].sort((a,b)=>(a.time||'').localeCompare(b.time||''))}))}
+async function offerFile(filename,data,mime){
+  try{const use=window.claude&&window.claude.use;const dl=use?await window.claude.use('downloads'):null;
+    if(dl){await dl.save({filename,data});toast('Descargado');return}}catch(e){if(e&&e.code==='declined'){toast('Descarga cancelada');return}}
+  try{const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:mime}));const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Descargado')}
+  catch(e){toast('No se pudo descargar en esta vista')}}
+function icsText(){
+  const E=t=>String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  const fold=l=>{let o='';while(l.length>70){o+=l.slice(0,70)+'\r\n ';l=l.slice(70)}return o+l};
+  const ymd=ds=>ds.replace(/-/g,''),now=new Date(),st=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=(uid,ds,time,title,loc,desc,hours)=>{const L=['BEGIN:VEVENT','UID:'+uid+'@navidad-familia','DTSTAMP:'+st];
+    if(/^\d\d:\d\d$/.test(time||'')){const[h,m]=time.split(':').map(Number),e=new Date(2000,0,1,h+hours,m),end=ds.replace(/-/g,'')+'T'+String(Math.min(e.getHours()+(e.getDate()>1?24:0),23)).padStart(2,'0')+String(e.getMinutes()).padStart(2,'0')+'00';
+      L.push('DTSTART;TZID=Europe/Madrid:'+ymd(ds)+'T'+time.replace(':','')+'00','DTEND;TZID=Europe/Madrid:'+end)}
+    else{const n=pd(ds);n.setDate(n.getDate()+1);L.push('DTSTART;VALUE=DATE:'+ymd(ds),'DTEND;VALUE=DATE:'+iso(n).replace(/-/g,''))}
+    L.push('SUMMARY:'+E(title));if(loc)L.push('LOCATION:'+E(loc));if(desc)L.push('DESCRIPTION:'+E(desc));L.push('END:VEVENT');return L.map(fold).join('\r\n')};
+  const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Familia//Navidad en Barcelona//ES','CALSCALE:GREGORIAN','X-WR-CALNAME:Navidad en Barcelona','X-WR-TIMEZONE:Europe/Madrid',
+   'BEGIN:VTIMEZONE','TZID:Europe/Madrid','BEGIN:STANDARD','DTSTART:19701025T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','END:STANDARD','BEGIN:DAYLIGHT','DTSTART:19700329T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','END:DAYLIGHT','END:VTIMEZONE'];
+  MS.forEach((m,i)=>out.push(ev('hito-'+i,m[0],m[1],m[2],'','',1)));
+  for(const p of plans){if(!p.date)continue;const pend=(p.tasks||[]).filter(t=>!t.done).map(t=>'- '+t.t).join('\n');
+    out.push(ev('plan-'+p.id,p.date,p.time,p.title+tag(p),p.place,[p.owner?'Encargada/o: '+pname(p.owner):'',costLine(p)?'Cuesta: '+costLine(p):'',p.food?'Comida: '+p.food:'',pend?'Pendiente:\n'+pend:'',(p.link||'').startsWith('https://')?p.link:''].filter(Boolean).join('\n\n'),3))}
+  out.push('END:VCALENDAR');return out.join('\r\n')+'\r\n'}
+function waText(){const E=waEmoji;let t=(E?'🎄 ':'')+'*Navidad en Barcelona*\n17 dic – 5 ene\n';
+  for(const d of itin()){if(!d.items.length&&!d.idea)continue;t+='\n*'+longDate(d.ds)+'*'+(d.dani?' (con Dani)':'')+'\n';
+    for(const it of d.items){t+=(E&&it.emoji?it.emoji+' ':'')+(it.time?it.time+' · ':'')+it.title+(it.p&&it.p.place?' — '+it.p.place.split(' · ')[0]:'')+'\n';if(it.p&&it.p.food)t+='   '+(E?'🍽️ ':'Comida: ')+it.p.food+'\n'}
+    if(d.idea)t+=(E?'🏠 ':'')+'Día sin plan · idea: '+d.idea+'\n'}
+  const und=plans.filter(p=>!p.date);if(und.length)t+='\n*Sin fecha*\n'+und.map(p=>'· '+p.title+tag(p)).join('\n')+'\n';return t}
+function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>ok(window.jspdf);sc.onerror=ko;document.head.appendChild(sc)})}
+async function pdfBlob(){const {jsPDF}=await loadJsPDF();const doc=new jsPDF({unit:'mm',format:'a4'});const W=210,M=16;let y=0;
+  const BLUE=[0,127,255],INK=[51,51,51],YEL=[255,230,0],GR=[110,110,110];
+  const head=()=>{doc.setFillColor(...YEL);doc.rect(0,0,W,30,'F');doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(22);doc.text('Navidad en Barcelona',M,16);doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text('Itinerario familiar · 17 de diciembre de 2026 al 5 de enero de 2027',M,23);y=40};
+  const need=h=>{if(y+h>282){doc.addPage();y=16}};
+  head();
+  for(const d of itin()){const lines=[];for(const it of d.items){lines.push(['b',(it.time?it.time+'  ':'')+it.title]);if(it.p){if(it.p.place)lines.push(['s',it.p.place]);if(it.p.food)lines.push(['s','Comida: '+it.p.food]);const c=costLine(it.p);if(c)lines.push(['s',c])}}
+    if(d.idea)lines.push(['i','Día sin plan · idea: '+d.idea]);
+    const wrapped=lines.flatMap(([k,txt])=>{doc.setFont('helvetica',k==='b'?'bold':k==='i'?'italic':'normal');doc.setFontSize(k==='b'?11:9.5);return doc.splitTextToSize(txt,W-M-34).map(l=>[k,l])});
+    need(12+wrapped.length*5);const dt=pd(d.ds);
+    doc.setFillColor(...BLUE);doc.circle(M+6,y+4,6,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(String(dt.getDate()),M+6,y+5.6,{align:'center'});
+    doc.setTextColor(...INK);doc.setFontSize(12);doc.text(longDate(d.ds)+(d.dani?'   · con Dani':''),M+16,y+3);let yy=y+9;
+    for(const [k,l] of wrapped){doc.setFont('helvetica',k==='b'?'bold':k==='i'?'italic':'normal');doc.setFontSize(k==='b'?11:9.5);doc.setTextColor(...(k==='b'?INK:GR));doc.text(l,M+16,yy);yy+=k==='b'?5.2:4.6}
+    y=Math.max(yy,y+12)+3;doc.setDrawColor(220,220,220);doc.line(M,y-2,W-M,y-2)}
+  const und=plans.filter(p=>!p.date);if(und.length){need(10+und.length*6);doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Sin fecha',M,y+4);y+=10;doc.setFont('helvetica','normal');doc.setFontSize(10);for(const p of und){doc.text('· '+p.title+tag(p),M+2,y);y+=6}}
+  const L=sorted().filter(p=>!p.backup),buf=L.reduce((a,p)=>a+(+p.buffer||0),0);need(24+PEOPLE.length*6);y+=4;doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Lo que cuesta cada uno (todos los planes)',M,y);y+=7;doc.setFont('helvetica','normal');doc.setFontSize(10);
+  for(const x of PEOPLE){doc.text(x.name,M+2,y);doc.text(eur(L.reduce((a,p)=>a+pc(p,x.id),0)),W-M,y,{align:'right'});y+=6}doc.text('Margen para imprevistos',M+2,y);doc.text(eur(buf),W-M,y,{align:'right'});y+=7;doc.setFont('helvetica','bold');doc.text('Paga Irene (Irene, abuela Pilar y Salvador, con margen)',M+2,y);doc.text(eur(L.reduce((a,p)=>a+payOf('irene').reduce((b,x)=>b+pc(p,x),0),0)+buf),W-M,y,{align:'right'});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...GR);doc.text('Página '+i+' de '+n,W-M,292,{align:'right'})}
+  return doc.output('blob')}
+function showCopy(text){const ov=$('#ov');ov.hidden=false;ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Copiar"><h2>Copiar para WhatsApp</h2><label class="f">Selecciona todo y cópialo<textarea id="waTxt" rows="12" readonly></textarea></label><div class="acts"><button data-close>Cerrar</button></div></div>`;$('#waTxt').value=text;$('#waTxt').select();ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-close]'))close()}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-emo]');if(!t)return;waEmoji=!waEmoji;document.querySelectorAll('[data-emo]').forEach(x=>x.setAttribute('aria-pressed',waEmoji))});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-dl]');if(!b)return;const k=b.dataset.dl;
+  if(!ready&&k!=='wa'){toast('Espera a que carguen los planes');return}
+  if(k==='wa'){const t=waText();try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en WhatsApp')}catch(err){showCopy(t)}}
+  if(k==='ics')offerFile('Navidad en Barcelona.ics',icsText(),'text/calendar');
+  if(k==='pdf'){b.disabled=true;b.textContent='Preparando PDF…';try{offerFile('Itinerario Navidad en Barcelona.pdf',await pdfBlob(),'application/pdf')}catch(err){toast('No se pudo crear el PDF')}b.disabled=false;b.textContent='Descargar itinerario (PDF)'}});
 /* rutas */
 function route(){const h=(location.hash||'#planes').slice(1);const v=['planes','calendario','agenda','cuentas','boletos'].includes(h)?h:'planes';
   for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
@@ -373,6 +480,7 @@ function editPlan(p){const isNew=!p;p=p||{id:uid(),title:'',status:'idea',owner:
    <label class="f">Nombre del plan<input name="title" required maxlength="80" value="${esc(p.title)}"></label>
    <div class="two"><label class="f">Fecha<input type="date" name="date" min="2026-12-17" max="2027-01-05" value="${esc(p.date||'')}"></label><label class="f">Hora<input type="time" name="time" value="${esc(p.time||'')}"></label></div>
    <label class="f">Lugar y cómo llegar<input name="place" maxlength="160" value="${esc(p.place||'')}"></label>
+   <div class="two"><label class="f">Comida: qué está incluido o qué llevar de casa<input name="food" maxlength="200" value="${esc(p.food||'')}"></label><label class="f">Emoji para WhatsApp<input name="emoji" maxlength="8" value="${esc(p.emoji||'')}"></label></div>
    <div class="two"><label class="f">Encargada/o<select name="owner"><option value="">Nadie todavía</option>${PEOPLE.map(x=>`<option value="${x.id}" ${p.owner===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
    <label class="f">Reservar antes del<input type="date" name="bookBy" value="${esc(p.bookBy||'')}"></label></div>
    <fieldset class="f" style="border:2px solid var(--line);padding:10px"><legend>Entradas y transporte de cada uno (€)</legend><div class="four">${PEOPLE.map(x=>`<label class="f">${esc(x.name)}<input type="number" min="0" step="0.01" inputmode="decimal" name="c_${x.id}" value="${+c[x.id]||''}"></label>`).join('')}</div></fieldset>
@@ -382,12 +490,12 @@ function editPlan(p){const isNew=!p;p=p||{id:uid(),title:'',status:'idea',owner:
    <label class="f">Tareas (una por línea)<textarea name="tasks" rows="5">${esc((p.tasks||[]).map(t=>t.t).join('\n'))}</textarea></label>
    <label class="f">Notas<textarea name="notes" rows="3">${esc(p.notes||'')}</textarea></label>
    <label class="f">Enlace (https://…)<input name="link" type="url" value="${esc(p.link||'')}"></label>
-   <label class="small"><input type="checkbox" name="optional" ${p.optional?'checked':''}> Plan opcional</label>
+   <label class="small"><input type="checkbox" name="optional" ${p.optional?'checked':''}> Plan opcional</label><br><label class="small"><input type="checkbox" name="backup" ${p.backup?'checked':''}> Plan B (no suma al presupuesto)</label><br><label class="small"><input type="checkbox" name="paid" ${p.paid?'checked':''}> Entradas ya pagadas (no se restan otra vez del disponible)</label>
    <div class="acts"><button class="main-btn">Guardar</button><button type="button" data-close>Cancelar</button></div></form>`;
   const f=ov.querySelector('form');f.querySelector('input').focus();
   ov.onclick=e=>{if(e.target===ov||e.target.closest('[data-close]'))close()};
   f.onsubmit=e=>{e.preventDefault();const v=new FormData(f),old=p.tasks||[];
-    const n={...p,title:v.get('title').trim(),date:v.get('date'),time:v.get('time'),place:v.get('place').trim(),owner:v.get('owner'),bookBy:v.get('bookBy'),costNote:v.get('costNote').trim(),notes:v.get('notes').trim(),link:v.get('link').trim(),optional:!!v.get('optional'),
+    const n={...p,title:v.get('title').trim(),date:v.get('date'),time:v.get('time'),place:v.get('place').trim(),food:v.get('food').trim(),emoji:v.get('emoji').trim(),owner:v.get('owner'),bookBy:v.get('bookBy'),costNote:v.get('costNote').trim(),notes:v.get('notes').trim(),link:v.get('link').trim(),optional:!!v.get('optional'),backup:!!v.get('backup'),paid:!!v.get('paid'),
       cost:Object.fromEntries(PEOPLE.map(x=>[x.id,+v.get('c_'+x.id)||0])),meal:+v.get('meal')||0,buffer:+v.get('buffer')||0,people:PEOPLE.filter(x=>v.get('g_'+x.id)).map(x=>x.id),
       tasks:v.get('tasks').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>({t,done:!!(old.find(o=>o.t===t)||{}).done}))};
     if(!n.title)return;
@@ -442,6 +550,7 @@ async function connect(){
   const keepOpen=()=>new Set(plans.filter(p=>p.open).map(p=>p.id));
   onSnapshot(collection(db,'plans'),s=>{clearTimeout(t);$('#dbnote').innerHTML='';const o=keepOpen();plans=s.docs.map(d=>({id:d.id,...d.data(),open:o.has(d.id)}));ready=true;render()},
     e=>{clearTimeout(t);ready=true;$('#dbnote').innerHTML='<div class="note">No se pudieron cargar los planes. Revisa las reglas de Firestore.</div>';render()});
+  onSnapshot(doc(db,'meta','presupuesto'),s=>{pres=s.exists()?JSON.parse(JSON.stringify(s.data())):null;render()},()=>{});
   onSnapshot(collection(db,'ideas'),s=>{ideas=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{});
 }
 /* PIN familiar opcional (solo para que nadie entre por accidente) */
