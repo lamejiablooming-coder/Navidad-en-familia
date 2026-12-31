@@ -652,6 +652,7 @@ async function migrate(cur){const list=(SEM.migrations||[]).filter(x=>x.v>cur).s
   for(const mg of list){const b=writeBatch(db);
     for(const [id,d] of Object.entries(mg.plans||{})){if(d===null)b.delete(doc(db,'plans',id));else b.set(doc(db,'plans',id),d,{merge:true})}
     for(const [id,d] of Object.entries(mg.ideas||{})){if(d===null)b.delete(doc(db,'ideas',id));else b.set(doc(db,'ideas',id),d,{merge:true})}
+    for(const [id,fn] of Object.entries(mg.ajustar||{})){const s=await getDoc(doc(db,'plans',id));if(s.exists())b.set(doc(db,'plans',id),fn(s.data()),{merge:true})}
     b.set(doc(db,'meta','app'),{v:mg.v},{merge:true});await b.commit()}}
 async function seedIfNeeded(){const m=doc(db,'meta','app');const s=await getDoc(m);if(s.exists()){await migrate(s.data().v||1);return}
   const b=writeBatch(db);for(const p of SEM.plans){const {id,...d}=p;b.set(doc(db,'plans',id),d)}for(const i of SEM.ideas){const {id,...d}=i;b.set(doc(db,'ideas',id),d)}
